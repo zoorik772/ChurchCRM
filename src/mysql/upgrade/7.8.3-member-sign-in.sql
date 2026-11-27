@@ -430,11 +430,7 @@ JOIN `person_per` p ON p.`per_ID` = u.`usr_per_ID`
 JOIN `user_settings` s ON s.`user_id` = u.`usr_per_ID` AND s.`setting_name` = 'ui.locale'
 WHERE u.`usr_EditSelf` = 1 AND u.`usr_Admin` = 0
   AND CAST(TRIM(s.`setting_value`) AS BINARY) IN (
-  'af_ZA', 'sq_AL', 'am_ET', 'ar_EG', 'zh_CN', 'zh_TW', 'hr_HR', 'cs_CZ', 'nl_NL', 'en_AU',
-  'en_CA', 'en_GB', 'en_JM', 'en_ZA', 'en_US', 'et_EE', 'tl_PH', 'fi_FI', 'fr_FR', 'de_DE',
-  'el_GR', 'he_IL', 'hi_IN', 'hu_HU', 'id_ID', 'it_IT', 'ja_JP', 'ko_KR', 'ml_IN', 'nb_NO',
-  'pl_PL', 'pt_BR', 'pt_PT', 'ro_RO', 'ru_RU', 'sk_SK', 'es_AR', 'es_CO', 'es_SV', 'es_MX',
-  'es_ES', 'sw', 'sv_SE', 'ta_IN', 'te_IN', 'th_TH', 'tr_TR', 'uk_UA', 'vi_VN'
+  'en_US', 'ru_RU'
   )
 ON DUPLICATE KEY UPDATE
   `psi_Language` = COALESCE(`psi_Language`, TRIM(s.`setting_value`));
