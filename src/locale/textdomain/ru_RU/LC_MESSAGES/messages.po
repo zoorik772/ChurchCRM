@@ -1074,7 +1074,7 @@ msgstr "Очистить фильтры"
 
 #: 
 msgid "Number"
-msgstr "Номер"
+msgstr "Число"
 
 #: 
 msgid "Create New Fund Raiser"
@@ -1749,7 +1749,7 @@ msgstr "Все права защищены "
 
 #: 
 msgid "True / False"
-msgstr "Верно / Неверно"
+msgstr "Да / Нет"
 
 #: 
 msgid "Text Field (50 char)"
@@ -1761,11 +1761,11 @@ msgstr "Текстовое поле (100 символов)"
 
 #: 
 msgid "Text Field (long)"
-msgstr "Текстовое поле (длинный)"
+msgstr "Текстовое поле (длинное)"
 
 #: 
 msgid "Season"
-msgstr "Сезон"
+msgstr "Время года"
 
 #: 
 msgid "Person from Group"
@@ -1777,11 +1777,11 @@ msgstr "Деньги"
 
 #: 
 msgid "Phone Number"
-msgstr "Номер Телефона"
+msgstr "Номер телефона"
 
 #: 
 msgid "Custom Drop-Down List"
-msgstr "Пользовательские раскрывающемся списке"
+msgstr "Настраиваемый выпадающий список"
 
 #: 
 msgid "Failed to email PDF to family members."
