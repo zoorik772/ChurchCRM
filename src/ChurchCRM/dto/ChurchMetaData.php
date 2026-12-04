@@ -15,10 +15,11 @@ use ChurchCRM\Utils\GeoUtils;
 class ChurchMetaData
 {
     private const SOCIAL_NETWORKS = [
-        ['id' => 'x', 'label' => 'X', 'config' => 'sChurchX', 'icon' => 'fa-brands fa-x-twitter'],
-        ['id' => 'youtube', 'label' => 'YouTube', 'config' => 'sChurchYouTube', 'icon' => 'fa-brands fa-youtube'],
         ['id' => 'facebook', 'label' => 'Facebook', 'config' => 'sChurchFacebook', 'icon' => 'fa-brands fa-facebook'],
-        ['id' => 'instagram', 'label' => 'Instagram', 'config' => 'sChurchInstagram', 'icon' => 'fa-brands fa-instagram'],
+        ['id' => 'telegram', 'label' => 'Telegram', 'config' => 'sChurchTelegram', 'icon' => 'fa-brands fa-telegram'],
+        ['id' => 'max', 'label' => 'MAX', 'config' => 'sChurchMax', 'icon' => 'fa-solid fa-comment-dots'],
+        ['id' => 'vk', 'label' => 'VKontakte', 'config' => 'sChurchVK', 'icon' => 'fa-brands fa-vk'],
+        ['id' => 'youtube', 'label' => 'YouTube', 'config' => 'sChurchYouTube', 'icon' => 'fa-brands fa-youtube'],
     ];
 
     private const BUNDLED_LOGO = '/Images/churchcrm-logo-ink-blue.svg';

@@ -4,6 +4,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\ChurchLogoService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\ChurchLogo;
+use ChurchCRM\view\SocialIcon;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
@@ -22,10 +23,11 @@ $setSocialNetworks = array_values(array_filter(
 
 // Per-network placeholder, so each field shows the shape of its own URL.
 $socialPlaceholders = [
-    'x'         => 'https://x.com/yourchurch',
-    'youtube'   => 'https://youtube.com/@yourchurch',
     'facebook'  => 'https://facebook.com/yourchurch',
-    'instagram' => 'https://instagram.com/yourchurch',
+    'telegram'  => 'https://t.me/yourchurch',
+    'max'       => 'https://max.ru/yourchurch',
+    'vk'        => 'https://vk.com/yourchurch',
+    'youtube'   => 'https://youtube.com/@yourchurch',
 ];
 ?>
 
@@ -324,9 +326,7 @@ $socialPlaceholders = [
                             <label for="<?= InputUtils::escapeAttribute($network['config']) ?>"><?= InputUtils::escapeHTML($network['label']) ?></label>
                             <div class="input-group">
                                 <span class="input-group-text">
-                                    <i class="<?= InputUtils::escapeAttribute($network['icon']) ?>"
-                                       id="social-icon-<?= InputUtils::escapeAttribute($network['id']) ?>"
-                                       aria-hidden="true"></i>
+                                    <?= SocialIcon::html($network['id'], $network['icon'], ['id' => 'social-icon-' . $network['id']]) ?>
                                 </span>
                                 <input type="url"
                                        class="form-control"
@@ -397,7 +397,7 @@ $socialPlaceholders = [
                                    target="_blank"
                                    rel="noopener noreferrer"
                                    aria-label="<?= InputUtils::escapeAttribute($network['label']) ?>"
-                                   title="<?= InputUtils::escapeAttribute($network['label']) ?>"><i class="<?= InputUtils::escapeAttribute($network['icon']) ?>" aria-hidden="true"></i></a>
+                                   title="<?= InputUtils::escapeAttribute($network['label']) ?>"><?= SocialIcon::html($network['id'], $network['icon']) ?></a>
                                 <?php endforeach; ?>
                             </div>
                         </address>

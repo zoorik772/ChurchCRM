@@ -17,6 +17,7 @@ use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PersonDeleteGuard;
+use ChurchCRM\view\SocialIcon;
 use Propel\Runtime\ActiveQuery\Criteria;
 
 $sPageTitle = InputUtils::escapeHTML($family->getName());
@@ -200,6 +201,25 @@ $taxEmailError = filter_input(INPUT_GET, 'TaxEmailError', FILTER_DEFAULT);
                         <button class="btn btn-sm btn-ghost-secondary py-0 px-1 copy-phone-btn" type="button" data-phone="<?= InputUtils::escapeAttribute($family->getHomePhone()) ?>" title="<?= gettext('Copy to clipboard') ?>"><i class="fa-solid fa-copy"></i></button>
                     </span>
                     <?php } ?>
+                    <?php
+                    $famSocialLinks = [
+                        ['network' => 'facebook', 'label' => 'Facebook', 'icon' => 'fa-brands fa-facebook', 'value' => $family->getFacebook(), 'base' => 'https://www.facebook.com/', 'prefix' => ''],
+                        ['network' => 'telegram', 'label' => 'Telegram', 'icon' => 'fa-brands fa-telegram', 'value' => $family->getTelegram(), 'base' => 'https://t.me/', 'prefix' => '@'],
+                        ['network' => 'max', 'label' => 'MAX', 'icon' => 'fa-solid fa-comment-dots', 'value' => $family->getMax(), 'base' => 'https://max.ru/', 'prefix' => ''],
+                        ['network' => 'vk', 'label' => 'VKontakte', 'icon' => 'fa-brands fa-vk', 'value' => $family->getVK(), 'base' => 'https://vk.com/', 'prefix' => ''],
+                    ];
+                    foreach ($famSocialLinks as $famSocialLink):
+                        // A stored value is a username; a full address is linked as given.
+                        $famSocialHandle = trim((string) $famSocialLink['value']);
+                        if ($famSocialHandle === '') {
+                            continue;
+                        }
+                        $famSocialHref = preg_match('#^https?://#i', $famSocialHandle) === 1
+                            ? $famSocialHandle
+                            : $famSocialLink['base'] . ltrim($famSocialHandle, '@');
+                        ?>
+                    <a href="<?= InputUtils::escapeAttribute($famSocialHref) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap" title="<?= InputUtils::escapeAttribute($famSocialLink['label']) ?>"><?= SocialIcon::html($famSocialLink['network'], $famSocialLink['icon'], ['class' => 'me-1 text-body-secondary']) ?><?= InputUtils::escapeHTML($famSocialLink['prefix'] . $famSocialHandle) ?></a>
+                    <?php endforeach; ?>
                     <?php if ($canSendEmail && $familyMailRecipient !== null) { ?>
                     <button class="btn btn-sm btn-outline-primary" type="button" id="family-email-composer"
                             data-email-composer
