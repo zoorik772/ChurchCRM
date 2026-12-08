@@ -1,0 +1,64 @@
+{
+  "id": "messenger",
+  "name": "Messenger (Telegram / MAX / VK)",
+  "description": "Send one personal message from the church's own bot to everyone in the People Cart over Telegram, MAX or VKontakte, then report who received it and who could not be reached.",
+  "version": "1.0.0",
+  "author": "Local",
+  "authorUrl": "",
+  "type": "core",
+  "minimumCRMVersion": "7.0.0",
+  "mainClass": "ChurchCRM\\Plugins\\Messenger\\MessengerPlugin",
+  "dependencies": [],
+  "settingsUrl": null,
+  "routesFile": "routes/routes.php",
+  "settings": [
+    {
+      "key": "telegramToken",
+      "label": "Telegram bot token",
+      "type": "password",
+      "required": false,
+      "help": "Token of the church's own Telegram bot, from @BotFather. A person can only receive a private message after they press Start in that bot once."
+    },
+    {
+      "key": "telegramEnabled",
+      "label": "Send to Telegram",
+      "type": "boolean",
+      "required": false,
+      "default": "1",
+      "help": "Show the Telegram checkbox on the send page."
+    },
+    {
+      "key": "maxToken",
+      "label": "MAX bot token",
+      "type": "password",
+      "required": false,
+      "help": "Token of the church's MAX bot: MAX for business, section Chat bots, bot settings."
+    },
+    {
+      "key": "maxEnabled",
+      "label": "Send to MAX",
+      "type": "boolean",
+      "required": false,
+      "default": "1",
+      "help": "Show the MAX checkbox on the send page."
+    },
+    {
+      "key": "vkToken",
+      "label": "VKontakte community token",
+      "type": "password",
+      "required": false,
+      "help": "Access token of the church's VKontakte community: community settings, API usage, create a token with the messages permission. A person can only receive a message after they wrote to the community once."
+    },
+    {
+      "key": "vkEnabled",
+      "label": "Send to VKontakte",
+      "type": "boolean",
+      "required": false,
+      "default": "1",
+      "help": "Show the VKontakte checkbox on the send page."
+    }
+  ],
+  "menuItems": [],
+  "hooks": [],
+  "hasTest": true
+}

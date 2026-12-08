@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -35,6 +36,12 @@ $ListTitleText = gettext('Your cart contains') . ' ' . count($cartPeople) . ' ' 
               data-email-title="<?= InputUtils::escapeAttribute(gettext('Email Cart Members')) ?>">
         <i class="fa-solid fa-paper-plane me-2"></i><?= gettext('Email') ?>
       </button>
+    <?php }
+    if (PluginManager::getPlugin('messenger') !== null && AuthenticationManager::getCurrentUser()->isAdmin()) { ?>
+      <a href="<?= SystemURLs::getRootPath() ?>/plugins/messenger/send" class="btn btn-outline-primary"
+         title="<?= gettext('Send a private message to the cart from the church bot') ?>">
+        <i class="fa-solid fa-comment-dots me-2"></i><?= gettext('Messengers') ?>
+      </a>
     <?php } ?>
     <a href="<?= SystemURLs::getRootPath() ?>/DirectoryReports.php?cartdir=Cart+Directory" class="btn btn-outline-warning" title="<?= gettext('Generate phone directory') ?>">
       <i class="fa-solid fa-book me-2"></i><?= gettext('Directory') ?>
