@@ -31,7 +31,7 @@ ARG COMPOSER_IMAGE=composer:2
 # ranges in package.json.
 FROM ${NODE_IMAGE} AS assets
 WORKDIR /build
-COPY package.json package-lock.json webpack.config.js ./
+COPY package.json package-lock.json webpack.config.js tsconfig.json ./
 COPY webpack ./webpack
 COPY src ./src
 RUN npm install --no-audit --no-fund && npm run build:frontend
