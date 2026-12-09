@@ -36,6 +36,7 @@ COPY webpack ./webpack
 COPY src ./src
 RUN npm install --no-audit --no-fund && npm run build:frontend
 
+# ── 1b. Integrity manifest ────────────────────────────────────────────────────
 # A named stage, because --from does not expand build arguments.
 FROM ${COMPOSER_IMAGE} AS composer-bin
 
@@ -51,6 +52,17 @@ WORKDIR /build
 COPY src ./src
 COPY orm ./orm
 RUN composer install --working-dir=/build/src --no-dev --no-interaction --no-progress --prefer-dist
+
+# ── 2b. Integrity manifest ────────────────────────────────────────────────────
+# admin/data/signatures.json is what AppIntegrityService checks the shipped files
+# against, so it must describe the vendor tree and the built bundles as well.
+FROM ${NODE_IMAGE} AS signatures
+WORKDIR /build
+COPY package.json ./
+COPY scripts/build/generate-signatures-node.js ./scripts/build/
+COPY --from=phpdeps /build/src ./src
+COPY --from=assets /build/src/skin/v2 ./src/skin/v2
+RUN node scripts/build/generate-signatures-node.js
 
 # ── 3. Runtime ────────────────────────────────────────────────────────────────
 FROM ${BASE_IMAGE} AS prod
@@ -71,7 +83,15 @@ RUN rm -rf /var/www/html && mkdir -p /var/www/html
 
 COPY --from=phpdeps --chown=33:33 /build/src/ /var/www/html/
 COPY --from=assets --chown=33:33 /build/src/skin/v2/ /var/www/html/skin/v2/
-RUN chmod 0775 /var/www/html
+COPY --from=signatures --chown=33:33 /build/src/admin/data/signatures.json /var/www/html/admin/data/signatures.json
+
+# The application writes its logs inside the docroot, so the directory ships with
+# the same deny-all rule the released image carries — otherwise a log file would
+# be downloadable.
+RUN mkdir -p /var/www/html/logs \
+    && printf 'deny from all\n' > /var/www/html/logs/.htaccess \
+    && chown -R www-data:www-data /var/www/html/logs \
+    && chmod 0775 /var/www/html
 
 USER www-data
 

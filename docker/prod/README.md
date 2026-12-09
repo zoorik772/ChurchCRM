@@ -34,17 +34,21 @@ docker build -f /tmp/churchcrm-build/docker/prod/Dockerfile \
   -t churchcrm-fork:7.8.7-prod1 /tmp/churchcrm-build
 ```
 
-Two build stages run inside the build:
+Three stages run inside the build:
 
-* **assets** (`node:24-bookworm-slim`) runs `npm ci` and webpack, because
-  `src/skin/v2/` is a build artifact and is not in git;
+* **assets** (`node:24-bookworm-slim`) runs `npm install` and webpack, because
+  `src/skin/v2/` is a build artifact and is not in git (`npm ci` is not usable:
+  the released lock file, byte-identical to upstream 7.8.7's, cannot satisfy it);
 * **phpdeps** runs on the runtime image, so `composer install --no-dev` and the
-  `orm-gen` hook generate the Propel models with exactly the runtime extensions.
+  `orm-gen` hook generate the Propel models with exactly the runtime extensions;
+* **signatures** writes `admin/data/signatures.json` over the finished tree, so
+  the integrity check knows the vendored and compiled files this image ships.
 
 The final stage starts from `churchcrm/crm:7.8.7-php8-apache`, replaces
 `/var/www/html` with the fork build, sets
-`CHURCHCRM_ICAL_CACHE_DIR=/var/lib/churchcrm-ical-cache` and creates that
-directory for `www-data` with mode 0700.
+`CHURCHCRM_ICAL_CACHE_DIR=/var/lib/churchcrm-ical-cache`, creates that directory
+for `www-data` with mode 0700, and ships `logs/.htaccess` (`deny from all`) so the
+application log inside the docroot cannot be downloaded.
 
 `git archive` ships only tracked files, so `.cline*`, `.clinerules`,
 `docker/docker-compose.lan.yaml`, `src/vendor/`, `node_modules/` and
