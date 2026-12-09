@@ -1,0 +1,71 @@
+# syntax=docker/dockerfile:1
+# Production image for the «Свет миру» fork of ChurchCRM 7.8.7.
+#
+# Build ONLY from a clean export of the release branch — never from a working copy:
+#
+#   git archive --format=tar release/prod-1 | tar -x -C /tmp/churchcrm-build
+#   docker build -f /tmp/churchcrm-build/docker/prod/Dockerfile \
+#     -t churchcrm-fork:7.8.7-prod1 /tmp/churchcrm-build
+#
+# A `git archive` export contains no .git, no vendor/, no node_modules/, no
+# src/skin/v2/ and no untracked file at all, so the host-only agent files
+# (.cline*, .clinerules, docker/docker-compose.lan.yaml) cannot reach the build
+# context; .dockerignore repeats the exclusions for anyone who builds from a
+# checkout instead.
+#
+# The application version stays 7.8.7 on purpose: version_ver in the production
+# database is 7.8.7 and the two must match, so the image is a drop-in replacement
+# for churchcrm/crm:7.8.7-php8-apache. See docker/prod/README.md.
+
+ARG BASE_IMAGE=churchcrm/crm:7.8.7-php8-apache
+ARG NODE_IMAGE=node:24-bookworm-slim
+ARG COMPOSER_IMAGE=composer:2
+
+# ── 1. Frontend bundles ────────────────────────────────────────────────────────
+# src/skin/v2/ is a build artifact (gitignored), so the image must compile it.
+FROM ${NODE_IMAGE} AS assets
+WORKDIR /build
+COPY package.json package-lock.json webpack.config.js ./
+COPY webpack ./webpack
+COPY src ./src
+RUN npm ci --no-audit --no-fund && npm run build:frontend
+
+# ── 2. PHP dependencies and generated ORM models ──────────────────────────────
+# Built on the runtime image itself so the extensions match exactly. The
+# post-autoload-dump hook runs `orm-gen`, which reads orm/schema.xml and writes
+# the Propel models into src/ChurchCRM/model.
+FROM ${BASE_IMAGE} AS phpdeps
+USER root
+ENV COMPOSER_ALLOW_SUPERUSER=1
+COPY --from=${COMPOSER_IMAGE} /usr/bin/composer /usr/local/bin/composer
+WORKDIR /build
+COPY src ./src
+COPY orm ./orm
+RUN composer install --working-dir=/build/src --no-dev --no-interaction --no-progress --prefer-dist
+
+# ── 3. Runtime ────────────────────────────────────────────────────────────────
+FROM ${BASE_IMAGE} AS prod
+
+# The ICS cache must live outside the docroot; the plugin refuses to run without
+# this variable and never falls back to a path the web server can serve.
+ENV CHURCHCRM_ICAL_CACHE_DIR=/var/lib/churchcrm-ical-cache
+
+USER root
+RUN mkdir -p /var/lib/churchcrm-ical-cache \
+    && chown www-data:www-data /var/lib/churchcrm-ical-cache \
+    && chmod 0700 /var/lib/churchcrm-ical-cache
+
+# Replace the released application with the fork build. The docroot is emptied
+# first so files that upstream 7.8.7 shipped but this branch no longer has cannot
+# survive into the image; the path is inside the image layer, never a host mount.
+RUN rm -rf /var/www/html && mkdir -p /var/www/html
+
+COPY --from=phpdeps --chown=33:33 /build/src/ /var/www/html/
+COPY --from=assets --chown=33:33 /build/src/skin/v2/ /var/www/html/skin/v2/
+RUN chmod 0775 /var/www/html
+
+USER www-data
+
+LABEL org.opencontainers.image.title="ChurchCRM fork — Свет миру" \
+      org.opencontainers.image.description="ChurchCRM 7.8.7 with the fork localisation, social-network fields and the read-only iCal Feeds plugin" \
+      org.opencontainers.image.version="7.8.7"

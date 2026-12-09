@@ -16,6 +16,9 @@ node_modules/
 # Host-generated PHP dependencies (builder runs composer install)
 src/vendor/
 
+# Host-generated frontend bundles (the assets stage runs webpack)
+src/skin/v2/
+
 # Host-generated / sensitive config file — the runtime stage overwrites this with
 # docker/Config.php, but excluding it here prevents any host DB credentials from
 # appearing in an intermediate build layer.
@@ -25,6 +28,7 @@ src/Include/SystemID.php
 # Application runtime state
 src/logs/
 src/cache/
+cache/
 
 # Test artifacts
 cypress/videos/
@@ -55,6 +59,13 @@ Thumbs.db
 
 # Agent documentation (large; not needed for the application build)
 .agents/
+AGENTS.md
+
+# Local agent workspace files: host-only, never part of an image
+.cline/
+.clineignore
+.clinerules
+docker/docker-compose.lan.yaml
 
 # Credentials must never enter build contexts, including nested files.
 **/.env
@@ -67,3 +78,4 @@ Thumbs.db
 **/*.pem
 **/id_rsa
 **/id_ed25519
+
