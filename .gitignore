@@ -38,6 +38,9 @@ src/Images/TaxSignatures/*
 src/skin/v2/
 src/skin/external
 
+# iCal Feeds plugin cache: rebuilt at runtime, never committed and never backed up
+cache/ical-feeds/
+
 # Configuration files with passwords
 src/Include/Config.php
 src/Include/SystemID.php
