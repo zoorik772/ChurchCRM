@@ -33,6 +33,16 @@
   }
 }
 
+// .social-icon renders a bundled social-network logo at text size, on the text
+// baseline, matching the Font Awesome glyphs used for the other networks.
+// Markup: ChurchCRM\view\SocialIcon::html()
+// Usage: <img class="social-icon" src="/skin/icons/max.svg" alt="">
+.social-icon {
+  height: 1em;
+  width: 1em;
+  vertical-align: -0.125em;
+}
+
 // .money renders the configured currency symbol before or after a number that
 // already uses the configured separators (CurrencyFormatter::format()). Header.php
 // sets --currency-symbol and data-currency-position on <html>.

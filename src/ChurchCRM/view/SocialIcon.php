@@ -24,7 +24,9 @@ class SocialIcon
      */
     public static function html(string $networkId, string $iconClasses, array $attributes = []): string
     {
-        $classes = trim($attributes['class'] ?? '');
+        // .social-icon sizes a bundled logo exactly like the Font Awesome glyph
+        // it replaces; the caller's classes are appended after it.
+        $classes = trim('social-icon ' . ($attributes['class'] ?? ''));
         unset($attributes['class']);
 
         $extraAttributes = '';
@@ -38,9 +40,9 @@ class SocialIcon
         $logo = self::LOGOS[$networkId] ?? null;
         if ($logo !== null) {
             return '<img src="' . InputUtils::escapeAttribute(SystemURLs::getRootPath() . $logo) . '" alt="" aria-hidden="true"'
-                . ($classes === '' ? '' : ' class="' . InputUtils::escapeAttribute($classes) . '"')
+                . ' class="' . InputUtils::escapeAttribute($classes) . '"'
                 . $extraAttributes
-                . ' style="height:1em;width:1em;vertical-align:-0.125em">';
+                . '>';
         }
 
         return '<i class="' . InputUtils::escapeAttribute(trim($iconClasses . ' ' . $classes)) . '" aria-hidden="true"' . $extraAttributes . '></i>';
