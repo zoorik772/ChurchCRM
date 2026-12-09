@@ -23,12 +23,18 @@ ARG COMPOSER_IMAGE=composer:2
 
 # ── 1. Frontend bundles ────────────────────────────────────────────────────────
 # src/skin/v2/ is a build artifact (gitignored), so the image must compile it.
+#
+# `npm install`, not `npm ci`: the released package-lock.json cannot satisfy npm
+# ci (it reports missing @babel/* entries). The committed lock is byte-identical
+# to upstream 7.8.7's, so this is a property of the release we build from, not of
+# this fork; npm 10 and npm 11 both refuse it. Dependencies still come from the
+# ranges in package.json.
 FROM ${NODE_IMAGE} AS assets
 WORKDIR /build
 COPY package.json package-lock.json webpack.config.js ./
 COPY webpack ./webpack
 COPY src ./src
-RUN npm ci --no-audit --no-fund && npm run build:frontend
+RUN npm install --no-audit --no-fund && npm run build:frontend
 
 # A named stage, because --from does not expand build arguments.
 FROM ${COMPOSER_IMAGE} AS composer-bin
