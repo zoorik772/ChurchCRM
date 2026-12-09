@@ -253,9 +253,16 @@ class   SystemConfig
             // buildCategories() so they never appear on the System Settings
             // page — they are edited on Admin -> System -> Church Info and
             // read back through ChurchMetaData::getChurchSocialLinks().
-            'sChurchX'                             => new ConfigItem('sChurchX', 'text', '', ''),
-            'sChurchYouTube'                       => new ConfigItem('sChurchYouTube', 'text', '', ''),
+            // Only the networks listed in ChurchMetaData::SOCIAL_NETWORKS are
+            // edited or displayed; sChurchX and sChurchInstagram stay declared
+            // so existing installs keep their stored values, and are no longer
+            // read by any page.
             'sChurchFacebook'                      => new ConfigItem('sChurchFacebook', 'text', '', ''),
+            'sChurchTelegram'                      => new ConfigItem('sChurchTelegram', 'text', '', ''),
+            'sChurchMax'                           => new ConfigItem('sChurchMax', 'text', '', ''),
+            'sChurchVK'                            => new ConfigItem('sChurchVK', 'text', '', ''),
+            'sChurchYouTube'                       => new ConfigItem('sChurchYouTube', 'text', '', ''),
+            'sChurchX'                             => new ConfigItem('sChurchX', 'text', '', ''),
             'sChurchInstagram'                     => new ConfigItem('sChurchInstagram', 'text', '', ''),
             // Member Portal (#9863, #9864). Deliberately declared without a
             // System Settings category so they never appear on

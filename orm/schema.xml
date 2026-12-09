@@ -60,6 +60,9 @@
         <column name="per_FriendDate" phpName="FriendDate" type="DATE"/>
         <column name="per_Flags" phpName="Flags" type="SMALLINT" size="9" required="true" defaultValue="0"/>
         <column name="per_Facebook" phpName="Facebook" type="VARCHAR" size="50" Description="Facebook username" />
+        <column name="per_Telegram" phpName="Telegram" type="VARCHAR" size="50" Description="Telegram username, without the @ sign" />
+        <column name="per_Max" phpName="Max" type="VARCHAR" size="50" Description="MAX (max.ru) profile name" />
+        <column name="per_VK" phpName="VK" type="VARCHAR" size="50" Description="VKontakte username" />
         <column name="per_Twitter" phpName="Twitter" type="VARCHAR" size="50" Description="Twitter username" />
         <column name="per_LinkedIn" phpName="LinkedIn" type="VARCHAR" size="50" Description="LinkedIn name" />
         <column name="per_DateDeactivated" phpName="DateDeactivated" type="DATE"/>
@@ -173,6 +176,10 @@
                 sqlType="tinyint(1) unsigned" required="true" defaultValue="0"
                 description="When true the second address is the family's mailing address; otherwise it is a second home"/>
         <column name="fam_HomePhone" phpName="HomePhone" type="VARCHAR" size="30"/>
+        <column name="fam_Facebook" phpName="Facebook" type="VARCHAR" size="50" Description="Facebook username"/>
+        <column name="fam_Telegram" phpName="Telegram" type="VARCHAR" size="50" Description="Telegram username, without the @ sign"/>
+        <column name="fam_Max" phpName="Max" type="VARCHAR" size="50" Description="MAX (max.ru) profile name"/>
+        <column name="fam_VK" phpName="VK" type="VARCHAR" size="50" Description="VKontakte username"/>
         <column name="fam_Email" phpName="Email" type="VARCHAR" size="100" description="Unused since 7.8.3: the upgrade moves each family email to a person (family_email_move_fem). Dropped in a later release."/>
         <column name="fam_WeddingDate" phpName="Weddingdate" type="DATE"/>
         <column name="fam_DateEntered" phpName="DateEntered" type="TIMESTAMP" required="true"/>

@@ -25,6 +25,7 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\view\PageHeader;
+use ChurchCRM\view\SocialIcon;
 use ChurchCRM\Utils\AddressDefaults;
 use ChurchCRM\Service\CustomFieldService;
 
@@ -148,6 +149,10 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
     }
 
     $sHomePhone = InputUtils::legacyFilterInput($_POST['HomePhone']);
+    $sFacebook = InputUtils::sanitizeText($_POST['Facebook'] ?? '');
+    $sTelegram = InputUtils::sanitizeText($_POST['Telegram'] ?? '');
+    $sMax = InputUtils::sanitizeText($_POST['Max'] ?? '');
+    $sVK = InputUtils::sanitizeText($_POST['VK'] ?? '');
     $bSendNewsLetter = isset($_POST['SendNewsLetter']);
 
     $nLatitude = 0.0;
@@ -295,6 +300,10 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
             ->setSecondCountry(Countries::keepStoredIfSame($family->getSecondCountry(), $sSecondCountry))
             ->setSecondIsMailing($bSecondIsMailing)
             ->setHomePhone($sHomePhone)
+            ->setFacebook($sFacebook)
+            ->setTelegram($sTelegram)
+            ->setMax($sMax)
+            ->setVK($sVK)
             ->setSendNewsletter($bSendNewsLetterString)
             ->setEnvelope(AuthenticationManager::getCurrentUser()->isFinanceEnabled() ? $nEnvelope : ($family->getEnvelope() ?? 0))
             ->setWeddingdate($dWeddingDate)
@@ -439,6 +448,10 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
         $sSecondCountry = $family->getSecondCountry();
         $bSecondIsMailing = (bool) $family->getSecondIsMailing();
         $sHomePhone = $family->getHomePhone();
+        $sFacebook = $family->getFacebook();
+        $sTelegram = $family->getTelegram();
+        $sMax = $family->getMax();
+        $sVK = $family->getVK();
         $bSendNewsLetter = $family->getSendNewsletter() === 'TRUE';
         $dWeddingDate = $family->getWeddingdate(DateTimeUtils::datePickerFormat());
         $nLatitude = $family->getLatitude();
@@ -509,6 +522,10 @@ if (isset($_POST['FamilySubmit']) || isset($_POST['FamilySubmitAndAdd'])) {
         $sSecondCountry = '';
         $bSecondIsMailing = false;
         $sHomePhone = '';
+        $sFacebook = '';
+        $sTelegram = '';
+        $sMax = '';
+        $sVK = '';
         $bNoFormat_HomePhone = isset($_POST['NoFormat_HomePhone']);
         $sWorkPhone = '';
         $bNoFormat_WorkPhone = isset($_POST['NoFormat_WorkPhone']);
@@ -804,6 +821,44 @@ require_once __DIR__ . '/Include/Header.php';
                 </div>
             </div>
             <?php } ?>
+        </div>
+    </div>
+    <!-- Social Media -->
+    <div class="card clearfix">
+        <div class="card-header d-flex align-items-center">
+            <h3 class="card-title"><?= gettext('Social Media') ?></h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="mb-3 col-12 col-sm-6 col-md-3">
+                    <label for="Facebook">Facebook:</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-brands fa-facebook"></i></span>
+                        <input type="text" id="Facebook" name="Facebook" value="<?= InputUtils::escapeAttribute($sFacebook) ?>" placeholder="<?= gettext('username') ?>" maxlength="50" class="form-control">
+                    </div>
+                </div>
+                <div class="mb-3 col-12 col-sm-6 col-md-3">
+                    <label for="Telegram">Telegram:</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-brands fa-telegram"></i></span>
+                        <input type="text" id="Telegram" name="Telegram" value="<?= InputUtils::escapeAttribute($sTelegram) ?>" placeholder="<?= gettext('username') ?>" maxlength="50" class="form-control">
+                    </div>
+                </div>
+                <div class="mb-3 col-12 col-sm-6 col-md-3">
+                    <label for="Max">MAX:</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><?= SocialIcon::html('max', 'fa-solid fa-comment-dots') ?></span>
+                        <input type="text" id="Max" name="Max" value="<?= InputUtils::escapeAttribute($sMax) ?>" placeholder="<?= gettext('username') ?>" maxlength="50" class="form-control">
+                    </div>
+                </div>
+                <div class="mb-3 col-12 col-sm-6 col-md-3">
+                    <label for="VK"><?= gettext('VKontakte') ?>:</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-brands fa-vk"></i></span>
+                        <input type="text" id="VK" name="VK" value="<?= InputUtils::escapeAttribute($sVK) ?>" placeholder="<?= gettext('username') ?>" maxlength="50" class="form-control">
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     <?php if (SystemConfig::getBooleanValue('bUseDonationEnvelopes')) { /* Donation envelopes can be hidden - General Settings */ ?>

@@ -10,6 +10,7 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PersonDeleteGuard;
+use ChurchCRM\view\SocialIcon;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
@@ -25,8 +26,9 @@ $sFamRole      = $personData['sFamRole'] ?? '';
 $per_MembershipDate = $personData['per_MembershipDate'] ?? null;
 $per_FriendDate     = $personData['per_FriendDate'] ?? '';
 $per_Facebook       = $personData['per_Facebook'] ?? '';
-$per_Twitter        = $personData['per_Twitter'] ?? '';
-$per_LinkedIn       = $personData['per_LinkedIn'] ?? '';
+$per_Telegram       = $personData['per_Telegram'] ?? '';
+$per_Max            = $personData['per_Max'] ?? '';
+$per_VK             = $personData['per_VK'] ?? '';
 $per_WorkEmail      = $personData['per_WorkEmail'] ?? '';
 $fam_Latitude       = (float) ($personData['fam_Latitude'] ?? 0);
 $fam_Longitude      = (float) ($personData['fam_Longitude'] ?? 0);
@@ -144,15 +146,25 @@ if ($person->isMale()) {
                         <button class="btn btn-sm btn-ghost-secondary py-0 px-1 copy-email-btn" type="button" data-email="<?= InputUtils::escapeAttribute($per_WorkEmail) ?>" title="<?= gettext('Copy to clipboard') ?>"><i class="fa-solid fa-copy"></i></button>
                     </span>
                     <?php endif; ?>
-                    <?php if (strlen($per_Facebook) > 0) : ?>
-                    <a href="https://www.facebook.com/<?= InputUtils::escapeAttribute($per_Facebook) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap"><i class="fa-brands fa-facebook me-1"></i><?= InputUtils::escapeHTML($per_Facebook) ?></a>
-                    <?php endif; ?>
-                    <?php if (strlen($per_Twitter) > 0) : ?>
-                    <a href="https://www.twitter.com/<?= InputUtils::escapeAttribute($per_Twitter) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap"><i class="fa-brands fa-x-twitter me-1"></i>@<?= InputUtils::escapeHTML($per_Twitter) ?></a>
-                    <?php endif; ?>
-                    <?php if (strlen($per_LinkedIn) > 0) : ?>
-                    <a href="https://www.linkedin.com/in/<?= InputUtils::escapeAttribute($per_LinkedIn) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap"><i class="fa-brands fa-linkedin me-1"></i><?= InputUtils::escapeHTML($per_LinkedIn) ?></a>
-                    <?php endif; ?>
+                    <?php
+                    $perSocialLinks = [
+                        ['network' => 'facebook', 'label' => 'Facebook', 'icon' => 'fa-brands fa-facebook', 'value' => $per_Facebook, 'base' => 'https://www.facebook.com/', 'prefix' => ''],
+                        ['network' => 'telegram', 'label' => 'Telegram', 'icon' => 'fa-brands fa-telegram', 'value' => $per_Telegram, 'base' => 'https://t.me/', 'prefix' => '@'],
+                        ['network' => 'max', 'label' => 'MAX', 'icon' => 'fa-solid fa-comment-dots', 'value' => $per_Max, 'base' => 'https://max.ru/', 'prefix' => ''],
+                        ['network' => 'vk', 'label' => 'VKontakte', 'icon' => 'fa-brands fa-vk', 'value' => $per_VK, 'base' => 'https://vk.com/', 'prefix' => ''],
+                    ];
+                    foreach ($perSocialLinks as $perSocialLink):
+                        // A stored value is a username; a full address is linked as given.
+                        $perSocialHandle = trim((string) $perSocialLink['value']);
+                        if ($perSocialHandle === '') {
+                            continue;
+                        }
+                        $perSocialHref = preg_match('#^https?://#i', $perSocialHandle) === 1
+                            ? $perSocialHandle
+                            : $perSocialLink['base'] . ltrim($perSocialHandle, '@');
+                        ?>
+                    <a href="<?= InputUtils::escapeAttribute($perSocialHref) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap" title="<?= InputUtils::escapeAttribute($perSocialLink['label']) ?>"><?= SocialIcon::html($perSocialLink['network'], $perSocialLink['icon'], ['class' => 'me-1']) ?><?= InputUtils::escapeHTML($perSocialLink['prefix'] . $perSocialHandle) ?></a>
+                    <?php endforeach; ?>
                 </div>
             </div>
         </div>

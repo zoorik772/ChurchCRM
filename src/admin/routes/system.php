@@ -650,10 +650,11 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         'sChurchEmail'   => 'text',
         'sChurchWebSite'  => 'text',
         'sChurchTaxId'    => 'text',
-        'sChurchX'         => 'text',
-        'sChurchYouTube'   => 'text',
         'sChurchFacebook'  => 'text',
-        'sChurchInstagram' => 'text',
+        'sChurchTelegram'  => 'text',
+        'sChurchMax'       => 'text',
+        'sChurchVK'        => 'text',
+        'sChurchYouTube'   => 'text',
     ]));
 
     // ── Localization & Formats ───────────────────────────────────────────────

@@ -32,6 +32,7 @@ use ChurchCRM\Utils\MiscUtils;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\view\PageHeader;
+use ChurchCRM\view\SocialIcon;
 use Propel\Runtime\Propel;
 use ChurchCRM\Utils\AddressDefaults;
 use ChurchCRM\Service\CustomFieldService;
@@ -100,9 +101,6 @@ $fam_Country = '';
 $bNoFormat_HomePhone = false;
 $bNoFormat_WorkPhone = false;
 $bNoFormat_CellPhone = false;
-$sFacebookError = false;
-$sTwitterError = false;
-$sLinkedInError = false;
 
 //Set defaults as if we are adding a new Person
 $sTitle = '';
@@ -139,8 +137,9 @@ $iViewAgeFlag = 0;
 $sPhoneCountry = '';
 
 $sFacebook = '';
-$sTwitter = '';
-$sLinkedIn = '';
+$sTelegram = '';
+$sMax = '';
+$sVK = '';
 
 $sHomePhone = '';
 $sWorkPhone = '';
@@ -237,9 +236,10 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $iupdateBirthYear = InputUtils::legacyFilterInput($_POST['updateBirthYear'], 'int');
     }
 
-    $sFacebook = InputUtils::sanitizeText($_POST['Facebook']);
-    $sTwitter = InputUtils::sanitizeText($_POST['Twitter']);
-    $sLinkedIn = InputUtils::sanitizeText($_POST['LinkedIn']);
+    $sFacebook = InputUtils::sanitizeText($_POST['Facebook'] ?? '');
+    $sTelegram = InputUtils::sanitizeText($_POST['Telegram'] ?? '');
+    $sMax = InputUtils::sanitizeText($_POST['Max'] ?? '');
+    $sVK = InputUtils::sanitizeText($_POST['VK'] ?? '');
 
     $bNoFormat_HomePhone = isset($_POST['NoFormat_HomePhone']);
     $bNoFormat_WorkPhone = isset($_POST['NoFormat_WorkPhone']);
@@ -438,8 +438,9 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
             ->setGradeId($iGrade)
             ->setFlags($per_Flags)
             ->setFacebook($sFacebook)
-            ->setTwitter($sTwitter)
-            ->setLinkedIn($sLinkedIn);
+            ->setTelegram($sTelegram)
+            ->setMax($sMax)
+            ->setVK($sVK);
 
         if (strlen($dMembershipDate) > 0) {
             $person->setMembershipDate($dMembershipDate);
@@ -564,8 +565,9 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $iViewAgeFlag = (int) $per_Flags;
 
         $sFacebook = $per_Facebook;
-        $sTwitter = $per_Twitter;
-        $sLinkedIn = $per_LinkedIn;
+        $sTelegram = $per_Telegram;
+        $sMax = $per_Max;
+        $sVK = $per_VK;
 
         $sPhoneCountry = $sCountry;
 
@@ -589,10 +591,6 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         $bFamilyZip = strlen($fam_Zip);
         $bFamilyCountry = strlen($fam_Country);
         $bFamilyHomePhone = strlen($fam_HomePhone);
-
-        $bFacebook = strlen($per_Facebook);
-        $bTwitter = strlen($per_Twitter);
-        $bLinkedIn = strlen($per_LinkedIn);
 
         $aCustomData = $customFieldService->getPersonValues((int) $iPersonID);
     }
@@ -1000,41 +998,45 @@ require_once __DIR__ . '/Include/Header.php';
         </div>
         <div class="card-body">
             <div class="row">
-                <div class="mb-3 col-12 col-sm-6 col-md-4">
+                <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="Facebook">Facebook:</label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="fa-brands fa-facebook"></i></span>
                         <input type="text" name="Facebook" id="Facebook"
                                value="<?= InputUtils::escapeAttribute($sFacebook) ?>"
+                               placeholder="<?= gettext('username') ?>"
                                maxlength="50" class="form-control">
                     </div>
-                    <?php if ($sFacebookError) { ?>
-                        <span class="text-danger small"><?= $sFacebookError ?></span>
-                    <?php } ?>
                 </div>
-                <div class="mb-3 col-12 col-sm-6 col-md-4">
-                    <label for="Twitter">X:</label>
+                <div class="mb-3 col-12 col-sm-6 col-md-3">
+                    <label for="Telegram">Telegram:</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="fa-brands fa-x-twitter"></i></span>
-                        <input type="text" name="Twitter" id="Twitter"
-                               value="<?= InputUtils::escapeAttribute($sTwitter) ?>"
+                        <span class="input-group-text"><i class="fa-brands fa-telegram"></i></span>
+                        <input type="text" name="Telegram" id="Telegram"
+                               value="<?= InputUtils::escapeAttribute($sTelegram) ?>"
+                               placeholder="<?= gettext('username') ?>"
                                maxlength="50" class="form-control">
                     </div>
-                    <?php if ($sTwitterError) { ?>
-                        <span class="text-danger small"><?= $sTwitterError ?></span>
-                    <?php } ?>
                 </div>
-                <div class="mb-3 col-12 col-sm-6 col-md-4">
-                    <label for="LinkedIn">LinkedIn:</label>
+                <div class="mb-3 col-12 col-sm-6 col-md-3">
+                    <label for="Max">MAX:</label>
                     <div class="input-group">
-                        <span class="input-group-text"><i class="fa-brands fa-linkedin"></i></span>
-                        <input type="text" name="LinkedIn" id="LinkedIn"
-                               value="<?= InputUtils::escapeAttribute($sLinkedIn) ?>"
+                        <span class="input-group-text"><?= SocialIcon::html('max', 'fa-solid fa-comment-dots') ?></span>
+                        <input type="text" name="Max" id="Max"
+                               value="<?= InputUtils::escapeAttribute($sMax) ?>"
+                               placeholder="<?= gettext('username') ?>"
                                maxlength="50" class="form-control">
                     </div>
-                    <?php if ($sLinkedInError) { ?>
-                        <span class="text-danger small"><?= $sLinkedInError ?></span>
-                    <?php } ?>
+                </div>
+                <div class="mb-3 col-12 col-sm-6 col-md-3">
+                    <label for="VK"><?= gettext('VKontakte') ?>:</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fa-brands fa-vk"></i></span>
+                        <input type="text" name="VK" id="VK"
+                               value="<?= InputUtils::escapeAttribute($sVK) ?>"
+                               placeholder="<?= gettext('username') ?>"
+                               maxlength="50" class="form-control">
+                    </div>
                 </div>
             </div>
         </div>
