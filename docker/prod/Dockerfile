@@ -30,6 +30,9 @@ COPY webpack ./webpack
 COPY src ./src
 RUN npm ci --no-audit --no-fund && npm run build:frontend
 
+# A named stage, because --from does not expand build arguments.
+FROM ${COMPOSER_IMAGE} AS composer-bin
+
 # ── 2. PHP dependencies and generated ORM models ──────────────────────────────
 # Built on the runtime image itself so the extensions match exactly. The
 # post-autoload-dump hook runs `orm-gen`, which reads orm/schema.xml and writes
@@ -37,7 +40,7 @@ RUN npm ci --no-audit --no-fund && npm run build:frontend
 FROM ${BASE_IMAGE} AS phpdeps
 USER root
 ENV COMPOSER_ALLOW_SUPERUSER=1
-COPY --from=${COMPOSER_IMAGE} /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer-bin /usr/bin/composer /usr/local/bin/composer
 WORKDIR /build
 COPY src ./src
 COPY orm ./orm
