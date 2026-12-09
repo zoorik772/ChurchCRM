@@ -57,6 +57,11 @@ services:
       # Bind mount data directories
       - ../cypress/data/images/people:/var/www/html/Images/Person
       - ../cypress/data/images/family:/var/www/html/Images/Family
+      # iCal Feeds cache: outside the web root, so a cached calendar is never a reachable file
+      - ../cache/ical-feeds:/var/lib/churchcrm-ical-cache
+    environment:
+      # iCal Feeds refuses to download and cache when this is unset or not writable
+      CHURCHCRM_ICAL_CACHE_DIR: /var/lib/churchcrm-ical-cache
     env_file:
       - .env
     extra_hosts:

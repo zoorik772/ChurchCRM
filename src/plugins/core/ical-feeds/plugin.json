@@ -1,0 +1,25 @@
+{
+  "id": "ical-feeds",
+  "name": "iCal Feeds",
+  "description": "Adds one read-only calendar per private iCal (ICS) link the church already has. The links stay in the plugin settings and are shown masked.",
+  "version": "1.0.0",
+  "author": "ChurchCRM Team",
+  "authorUrl": "https://churchcrm.io",
+  "type": "core",
+  "minimumCRMVersion": "7.0.0",
+  "mainClass": "ChurchCRM\\Plugins\\IcalFeeds\\IcalFeedsPlugin",
+  "dependencies": [],
+  "settingsUrl": "/plugins/ical-feeds",
+  "routesFile": "routes/routes.php",
+  "settings": [],
+  "menuItems": [
+    {
+      "parent": "admin",
+      "label": "iCal Feeds",
+      "url": "/plugins/ical-feeds",
+      "icon": "fa-calendar-days",
+      "permission": "bAdmin"
+    }
+  ],
+  "hooks": ["systemcalendars.register"]
+}
