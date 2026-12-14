@@ -437,7 +437,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                             }
                             // Add role in parentheses
                             $role = $person->getFamilyRoleName();
-                            if (!empty($role) && $role !== 'Unassigned') {
+                            if (!empty($role) && $role !== gettext('Unassigned')) {
                                 echo ' <span class="text-body-secondary small">(' . InputUtils::escapeHTML($role) . ')</span>';
                             }
                             // Add gender icon

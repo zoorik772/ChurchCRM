@@ -203,7 +203,7 @@ class Person extends BasePerson implements PhotoInterface
     {
         $role = $this->getFamilyRole();
 
-        return $role !== null ? $role->getOptionName() : 'Unassigned';
+        return $role !== null ? $role->getOptionName() : gettext('Unassigned');
     }
 
     public function getClassification()
@@ -239,7 +239,7 @@ class Person extends BasePerson implements PhotoInterface
 
     public function getClassificationName()
     {
-        $classificationName = 'Unassigned';
+        $classificationName = gettext('Unassigned');
         $classification = $this->getClassification();
         if ($classification !== null) {
             $classificationName = $classification->getOptionName();
