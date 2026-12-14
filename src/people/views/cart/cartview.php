@@ -37,7 +37,7 @@ $ListTitleText = gettext('Your cart contains') . ' ' . count($cartPeople) . ' ' 
         <i class="fa-solid fa-paper-plane me-2"></i><?= gettext('Email') ?>
       </button>
     <?php }
-    if (PluginManager::getPlugin('messenger') !== null && AuthenticationManager::getCurrentUser()->isAdmin()) { ?>
+    if (PluginManager::getPlugin('messenger') !== null && AuthenticationManager::getCurrentUser()->isEmailEnabled()) { ?>
       <a href="<?= SystemURLs::getRootPath() ?>/plugins/messenger/send" class="btn btn-outline-primary"
          title="<?= gettext('Send a private message to the cart from the church bot') ?>">
         <i class="fa-solid fa-comment-dots me-2"></i><?= gettext('Messengers') ?>
