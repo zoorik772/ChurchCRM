@@ -851,6 +851,15 @@ require_once __DIR__ . '/Include/Header.php';
                         class="form-control" placeholder="<?= gettext('Mr., Mrs., Dr.') ?>">
                 </div>
                 <div class="mb-3 col-12 col-sm-6 col-md-3">
+                    <label for="LastName"><?= gettext('Last Name') ?>:</label>
+                    <input type="text" name="LastName" id="LastName"
+                        value="<?= InputUtils::escapeAttribute(stripslashes($sLastName)) ?>"
+                        class="form-control">
+                    <?php if ($sLastNameError) { ?>
+                        <span class="text-danger small"><?= $sLastNameError ?></span>
+                    <?php } ?>
+                </div>
+                <div class="mb-3 col-12 col-sm-6 col-md-3">
                     <label for="FirstName"><?= gettext('First Name') ?>:</label>
                     <input type="text" name="FirstName" id="FirstName"
                         value="<?= InputUtils::escapeAttribute(stripslashes($sFirstName)) ?>"
@@ -866,15 +875,6 @@ require_once __DIR__ . '/Include/Header.php';
                         class="form-control">
                     <?php if ($sMiddleNameError) { ?>
                         <span class="text-danger small"><?= $sMiddleNameError ?></span>
-                    <?php } ?>
-                </div>
-                <div class="mb-3 col-12 col-sm-6 col-md-3">
-                    <label for="LastName"><?= gettext('Last Name') ?>:</label>
-                    <input type="text" name="LastName" id="LastName"
-                        value="<?= InputUtils::escapeAttribute(stripslashes($sLastName)) ?>"
-                        class="form-control">
-                    <?php if ($sLastNameError) { ?>
-                        <span class="text-danger small"><?= $sLastNameError ?></span>
                     <?php } ?>
                 </div>
                 <div class="mb-3 col-6 col-sm-4 col-md-1">
