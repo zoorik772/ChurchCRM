@@ -84,6 +84,12 @@ RUN rm -rf /var/www/html && mkdir -p /var/www/html
 
 COPY --from=phpdeps --chown=33:33 /build/src/ /var/www/html/
 COPY --from=assets --chown=33:33 /build/src/skin/v2/ /var/www/html/skin/v2/
+# DataTables loads its translated strings from locale/vendor/datatables/<code>.json
+# via dataTableLanguageUrl (src/Include/Header.php). webpack.config.js writes that
+# directory from node_modules, and it is gitignored, so the git-archive context
+# cannot carry it: it exists only in the assets stage. Without it every table shows
+# a "DataTables warning: table id=... - i18n file loading error" dialog.
+COPY --from=assets --chown=33:33 /build/src/locale/vendor/ /var/www/html/locale/vendor/
 COPY --from=signatures --chown=33:33 /build/src/admin/data/signatures.json /var/www/html/admin/data/signatures.json
 
 # The application writes its logs inside the docroot, so the directory ships with
