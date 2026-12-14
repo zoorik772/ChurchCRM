@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
-# Production image for the «Свет миру» fork of ChurchCRM 7.8.7.
+# Production image for the «Свет миру» fork of ChurchCRM 7.8.8.
 #
 # Build ONLY from a clean export of the release branch — never from a working copy:
 #
 #   git archive --format=tar release/prod-1 | tar -x -C /tmp/churchcrm-build
 #   docker build -f /tmp/churchcrm-build/docker/prod/Dockerfile \
-#     -t churchcrm-fork:7.8.7-prod1 /tmp/churchcrm-build
+#     -t churchcrm-fork:7.8.8-prod1 /tmp/churchcrm-build
 #
 # A `git archive` export contains no .git, no vendor/, no node_modules/, no
 # src/skin/v2/ and no untracked file at all, so the host-only agent files
@@ -13,11 +13,12 @@
 # context; .dockerignore repeats the exclusions for anyone who builds from a
 # checkout instead.
 #
-# The application version stays 7.8.7 on purpose: version_ver in the production
-# database is 7.8.7 and the two must match, so the image is a drop-in replacement
-# for churchcrm/crm:7.8.7-php8-apache. See docker/prod/README.md.
+# The application version matches the upstream release, 7.8.8, because
+# version_ver in the production database follows the shipped migrations. The
+# build counter lives in the image tag (7.8.8-prod1), never in the app version.
+# See docker/prod/README.md and docs/development/fork-upstream-upgrades.md.
 
-ARG BASE_IMAGE=churchcrm/crm:7.8.7-php8-apache
+ARG BASE_IMAGE=churchcrm/crm:7.8.8-php8-apache
 ARG NODE_IMAGE=node:24-bookworm-slim
 ARG COMPOSER_IMAGE=composer:2
 
@@ -25,9 +26,9 @@ ARG COMPOSER_IMAGE=composer:2
 # src/skin/v2/ is a build artifact (gitignored), so the image must compile it.
 #
 # `npm install`, not `npm ci`: the released package-lock.json cannot satisfy npm
-# ci (it reports missing @babel/* entries). The committed lock is byte-identical
-# to upstream 7.8.7's, so this is a property of the release we build from, not of
-# this fork; npm 10 and npm 11 both refuse it. Dependencies still come from the
+# ci (it reports missing @babel/* entries). The committed lock is the upstream
+# release's own, so this is a property of the release we build from, not of this
+# fork; npm 10 and npm 11 both refuse it. Dependencies still come from the
 # ranges in package.json.
 FROM ${NODE_IMAGE} AS assets
 WORKDIR /build
@@ -77,7 +78,7 @@ RUN mkdir -p /var/lib/churchcrm-ical-cache \
     && chmod 0700 /var/lib/churchcrm-ical-cache
 
 # Replace the released application with the fork build. The docroot is emptied
-# first so files that upstream 7.8.7 shipped but this branch no longer has cannot
+# first so files that upstream 7.8.8 shipped but this branch no longer has cannot
 # survive into the image; the path is inside the image layer, never a host mount.
 RUN rm -rf /var/www/html && mkdir -p /var/www/html
 
@@ -96,5 +97,5 @@ RUN mkdir -p /var/www/html/logs \
 USER www-data
 
 LABEL org.opencontainers.image.title="ChurchCRM fork — Свет миру" \
-      org.opencontainers.image.description="ChurchCRM 7.8.7 with the fork localisation, social-network fields and the read-only iCal Feeds plugin" \
-      org.opencontainers.image.version="7.8.7"
+      org.opencontainers.image.description="ChurchCRM 7.8.8 with the fork localisation, social-network fields and the read-only iCal Feeds plugin" \
+      org.opencontainers.image.version="7.8.8"
