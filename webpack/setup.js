@@ -510,26 +510,24 @@ window.moment = moment;
     button.textContent = installing ? i18next.t("Connecting to your database…") : INSTALL_LABEL();
   }
 
+  const FIELDS_FOR_FAILURE = {
+    database_host_unreachable: ["DB_SERVER_NAME", "DB_SERVER_PORT"],
+    database_login_rejected: ["DB_USER", "DB_PASSWORD"],
+    database_not_found: ["DB_NAME"],
+  };
+
   function showSetupProblem(message) {
     const box = document.getElementById("db-connection-result");
     box.textContent = message;
     box.classList.remove("d-none");
+    document.getElementById("db-connection-help").classList.remove("d-none");
     box.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-
-  function showVersionWarning(message) {
-    document.getElementById("db-version-message").textContent = message;
-    document.getElementById("db-version-warning").classList.remove("d-none");
-    document.getElementById("db-version-ack").checked = false;
-    document.getElementById("submit-setup").disabled = true;
-    document.getElementById("db-version-warning").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   // The answer belonged to the values that were submitted; editing them clears it.
   function clearSetupProblem() {
     document.getElementById("db-connection-result").classList.add("d-none");
-    document.getElementById("db-version-warning").classList.add("d-none");
-    document.getElementById("db-version-ack").checked = false;
+    document.getElementById("db-connection-help").classList.add("d-none");
     document.getElementById("submit-setup").disabled = installInFlight;
     for (const field of document.querySelectorAll("#setup-form .is-invalid")) {
       field.classList.remove("is-invalid");
@@ -575,12 +573,14 @@ window.moment = moment;
         setInstalling(false);
         if (response?.correct === false) {
           showSetupProblem(
-            response.message || i18next.t("ChurchCRM could not connect to the database with these settings."),
+            response.message ||
+              i18next.t(
+                "ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord.",
+              ),
           );
-          return;
-        }
-        if (response?.supported === false) {
-          showVersionWarning(response.message);
+          for (const id of FIELDS_FOR_FAILURE[response.reason] ?? []) {
+            document.getElementById(id)?.classList.add("is-invalid");
+          }
           return;
         }
         if (response?.errors) {
@@ -590,6 +590,10 @@ window.moment = moment;
 
         installInFlight = true;
         document.getElementById("submit-setup").disabled = true;
+        if (response?.databaseWarning) {
+          document.getElementById("db-version-message").textContent = response.databaseWarning;
+          document.getElementById("db-version-warning").classList.remove("d-none");
+        }
         $("#continue-to-login")
           .off("click")
           .on("click", () => {
@@ -623,9 +627,6 @@ window.moment = moment;
     for (const id of [...DB_CONNECTION_FIELDS, "URL", "ROOT_PATH"]) {
       document.getElementById(id).addEventListener("input", clearSetupProblem);
     }
-    document.getElementById("db-version-ack").addEventListener("change", (event) => {
-      document.getElementById("submit-setup").disabled = !event.target.checked;
-    });
 
     document.getElementById("toggle-db-password").addEventListener("click", (event) => {
       const field = document.getElementById("DB_PASSWORD");

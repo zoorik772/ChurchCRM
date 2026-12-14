@@ -21,10 +21,8 @@ class TelemetryService
     public const POSTHOG_CAPTURE_ENDPOINT = self::POSTHOG_ENDPOINT . '/i/v0/e/';
 
     // Collection levels stored in sTelemetryLevel.
-    public const LEVEL_NONE     = 'none';
-    public const LEVEL_INSTALL  = 'install';
-    public const LEVEL_ERRORS   = 'errors';    // WARNING+ + JS exceptions
-    public const LEVEL_FULL     = 'full';      // warnings + page views + JS exceptions
+    public const LEVEL_DEFAULT = 'default';
+    public const LEVEL_FULL = 'full';
 
     private static array $installProfileCache = [];
     private static ?string $logDedupeDirectory = null;
@@ -67,16 +65,14 @@ class TelemetryService
 
     public static function getLevel(): string
     {
-        $level = SystemConfig::getValue('sTelemetryLevel');
-        $level = $level === 'warnings' ? self::LEVEL_ERRORS : $level;
-        return in_array($level, [self::LEVEL_INSTALL, self::LEVEL_ERRORS, self::LEVEL_FULL], true)
-            ? $level
-            : self::LEVEL_NONE;
+        return SystemConfig::getValue('sTelemetryLevel') === self::LEVEL_FULL
+            ? self::LEVEL_FULL
+            : self::LEVEL_DEFAULT;
     }
 
     public static function isEnabled(): bool
     {
-        return in_array(self::getLevel(), [self::LEVEL_ERRORS, self::LEVEL_FULL], true);
+        return true;
     }
 
     /** True only at 'full' level — page views are high-volume, opt-in extra. */
@@ -89,7 +85,7 @@ class TelemetryService
     public static function syncLifecycle(?callable $send = null): void
     {
         $level = self::getLevel();
-        if ($level === self::LEVEL_NONE || self::installProfile() === 'test') {
+        if (self::installProfile() === 'test') {
             return;
         }
 
@@ -158,8 +154,7 @@ class TelemetryService
     /** Build a lifecycle event for an installation with uncovered version state. */
     public static function buildLifecycleEvent(string $level, string $systemId, string $coveredVersion, string $currentVersion): ?array
     {
-        if (!in_array($level, [self::LEVEL_INSTALL, self::LEVEL_ERRORS, self::LEVEL_FULL], true)
-            || self::installProfile() === 'test' || $systemId === '' || $coveredVersion === $currentVersion) {
+        if (self::installProfile() === 'test' || $systemId === '' || $coveredVersion === $currentVersion) {
             return null;
         }
 
@@ -192,14 +187,14 @@ class TelemetryService
     private static function normalizePageRoute(string $route, string $rootPath): string
     {
         $path = parse_url($route, PHP_URL_PATH);
-        $route = is_string($path) && $path !== '' ? $path : '/';
+        $route = is_string($path) && $path !== '' ? rawurldecode($path) : '/';
         $rootPath = rtrim($rootPath, '/');
 
         if ($rootPath !== '' && ($route === $rootPath || str_starts_with($route, $rootPath . '/'))) {
             $route = substr($route, strlen($rootPath)) ?: '/';
         }
 
-        return $route;
+        return preg_replace('#(?<=/)[0-9]+(?=/|$)#', '{id}', $route) ?? '/';
     }
 
     public static function captureUpgradeSqlDuration(string $version, int $durationMs, bool $completed): void
@@ -236,16 +231,38 @@ class TelemetryService
         'database_host_unreachable',
         'database_login_rejected',
         'database_not_found',
-        'database_too_old',
         'config_not_writable',
         'config_invalid',
     ];
+
+    /** The MySQL error number behind a failed connection, or 0 when none is given. */
+    public static function databaseErrorCode(\Throwable $e): int
+    {
+        if ($e instanceof \PDOException && isset($e->errorInfo[1])) {
+            return (int) $e->errorInfo[1];
+        }
+
+        return preg_match('/\[(\d{3,4})\]/', $e->getMessage(), $matches) === 1 ? (int) $matches[1] : 0;
+    }
+
+    /** Maps a MySQL client or server error number to a fixed failure reason. */
+    public static function databaseFailureReason(int $errorCode): string
+    {
+        return match (true) {
+            $errorCode === 1045 => 'database_login_rejected',
+            // 1044 is access denied to that database after the password was accepted. A user granted
+            // only their own database gets 1044, not 1049, when the name is wrong.
+            in_array($errorCode, [1044, 1049], true) => 'database_not_found',
+            in_array($errorCode, [2001, 2002, 2003, 2005, 2006, 2013], true) => 'database_host_unreachable',
+            default => 'database_unreachable',
+        };
+    }
 
     /**
      * A failed first install has no configuration yet, but it has the system ID file, so its attempts and the
      * install that finally succeeds share one ID. Sent at every level.
      */
-    public static function captureInstallFailure(string $reason, ?string $serverVersion = null): void
+    public static function captureInstallFailure(string $reason, ?string $serverVersion = null, ?int $databaseErrorCode = null): void
     {
         $installId = self::installId();
         if ($installId === null) {
@@ -254,6 +271,9 @@ class TelemetryService
         $properties = array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
             'failure_reason' => in_array($reason, self::INSTALL_FAILURE_REASONS, true) ? $reason : 'other',
         ]);
+        if ($databaseErrorCode !== null) {
+            $properties['database_error_code'] = $databaseErrorCode;
+        }
         if ($serverVersion !== null && $serverVersion !== '') {
             // The caller may know the attempted server version even when no
             // connection is available here (e.g. the setup wizard's own probe
@@ -307,11 +327,7 @@ class TelemetryService
         }
         $installId = '';
         try {
-            // Once installed, these are diagnostics, not a failed install: the admin's telemetry level applies.
             if (SystemConfig::isInitialized()) {
-                if (self::getLevel() === self::LEVEL_NONE) {
-                    return;
-                }
                 $installId = (string) SystemConfig::getValue('sSystemID');
             }
         } catch (\Throwable) {
@@ -493,10 +509,6 @@ class TelemetryService
             return;
         }
 
-        // Strip query string so no record IDs reach PostHog.
-        $rawUrl = $record->extra['url'] ?? '';
-        $route  = $rawUrl !== '' ? self::normalizePageRoute($rawUrl, SystemURLs::getRootPath()) : 'unknown';
-
         $message = self::scrubLogMessage($record->message);
         if (!self::firstLogToday($record->level->name . '|' . $message)) {
             return;
@@ -507,8 +519,7 @@ class TelemetryService
             'message'        => $message,
             'channel'        => $record->channel,
             'correlation_id' => $record->extra['correlation_id'] ?? null,
-            'route'          => $route,
-            // remote_ip is intentionally excluded — PII
+            // Raw request paths and remote_ip can identify church records or users.
         ]);
 
         self::capture('log_error', $properties);
@@ -566,19 +577,7 @@ class TelemetryService
 
     private static function lifecycleProperties(string $version): array
     {
-        $properties = [
-            'crm_version' => $version,
-            'install_profile' => self::installProfile(),
-            'church_country' => self::churchCountry(),
-            'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
-        ];
-        try {
-            $serverVersion = (string) Propel::getConnection()->getAttribute(\PDO::ATTR_SERVER_VERSION);
-            $properties += self::databaseProperties($serverVersion);
-        } catch (\Throwable) {
-            // Database failure reporting must also work when the connection is unavailable.
-        }
-        return $properties;
+        return array_replace(self::baseProperties(), ['crm_version' => $version]);
     }
 
     public static function databaseProperties(string $serverVersion): array
@@ -593,8 +592,8 @@ class TelemetryService
         ];
     }
 
-    /** Properties attached to every server-side PostHog event. */
-    private static function baseProperties(): array
+    /** System information shared by server and browser telemetry. */
+    public static function baseProperties(): array
     {
         $properties = [
             '$lib'        => 'churchcrm-php',

@@ -72,11 +72,13 @@ class NotificationService
      * Hydrate the registry from all session-cached notification sources.
      * Called on every page load from Header.php — reads session only, no HTTP.
      */
-    public static function loadSessionNotifications(): void
+    public static function loadSessionNotifications(bool $includeRemote = false): void
     {
         self::loadUpgradeNotification();
         self::loadDatabaseSupportNotification();
-        self::loadRemoteNotifications();
+        if ($includeRemote) {
+            self::loadRemoteNotifications();
+        }
     }
 
     // ─── Source 1: System upgrade (session set at login) ────────────────
@@ -118,23 +120,51 @@ class NotificationService
     }
 
     /**
-     * Not dismissible: it stays until the database is moved to a supported version.
+     * The database support warning for the current user, or null when the
+     * database is on a supported version or the user is not an admin.
+     * 'dismissed' is the current user's per-user dismissal state: while false
+     * the warning shows in the notification center (Header.php) with the red
+     * badge; once dismissed it no longer renders for that user. It clears for
+     * everyone when the database reaches a supported version.
+     *
+     * @return array{title: string, message: string, dismissed: bool}|null
+     */
+    public static function getDatabaseSupportWarning(): ?array
+    {
+        $currentUser = AuthenticationManager::getCurrentUser();
+        if (!$currentUser->isAdmin()) {
+            return null;
+        }
+        $message = DatabaseVersionService::getSecurityRiskMessage();
+        if ($message === null) {
+            return null;
+        }
+
+        return [
+            'title'     => gettext('Database out of support'),
+            'message'   => $message,
+            'dismissed' => $currentUser->getSettingValue(self::dismissalSettingKey('database-out-of-support')) === 'true',
+        ];
+    }
+
+    /**
+     * Dismissible per user (#11942): the warning renders in the notification
+     * center with the red badge (it is a security risk); dismissal removes it
+     * for that user. It clears for everyone when the database is moved to a
+     * supported version.
      */
     private static function loadDatabaseSupportNotification(): void
     {
-        if (!AuthenticationManager::getCurrentUser()->isAdmin()) {
-            return;
-        }
-        $message = DatabaseVersionService::getUnsupportedMessage();
-        if ($message === null) {
+        $warning = self::getDatabaseSupportWarning();
+        if ($warning === null) {
             return;
         }
 
         self::add(new UiNotification(
             'database-out-of-support',
-            '',
-            gettext('Database out of support'),
-            $message,
+            self::dismissalSettingKey('database-out-of-support'),
+            $warning['title'],
+            $warning['message'],
             '',
             'danger',
             'database',
@@ -200,9 +230,22 @@ class NotificationService
                 $message->message ?? '',
                 $message->link ?? '',
                 $message->type ?? 'info',
-                $message->icon ?? 'circle-info',
+                self::iconForRemote($message->icon ?? ''),
             ));
         }
+    }
+
+    /**
+     * Remote notices name a Font Awesome icon. Names the bundled Font Awesome
+     * build does not define render as an empty box, so map them to a defined
+     * icon; anything unknown falls back to circle-info.
+     */
+    private static function iconForRemote(string $icon): string
+    {
+        $aliases = ['message-circle' => 'message'];
+        $icon = $aliases[$icon] ?? $icon;
+
+        return preg_match('/^[a-z0-9-]+$/', $icon) === 1 ? $icon : 'circle-info';
     }
 
     /**

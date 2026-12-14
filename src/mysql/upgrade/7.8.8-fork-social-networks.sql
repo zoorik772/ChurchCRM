@@ -1,7 +1,6 @@
 -- Social profiles that work in Russia. Telegram, MAX and VKontakte are added
--- for people and for families; the retired per_Twitter / per_LinkedIn columns
--- stay in the table untouched (no longer edited or displayed), so no data is
--- lost and a later release can drop them on its own.
+-- for people and for families, next to the per_Twitter / per_LinkedIn columns
+-- upstream keeps for X and LinkedIn.
 -- Every ADD is guarded so a run that died midway can be replayed from the start.
 --
 -- BEGIN: person_per social profiles

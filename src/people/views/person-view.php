@@ -26,7 +26,9 @@ $sFamRole      = $personData['sFamRole'] ?? '';
 $per_MembershipDate = $personData['per_MembershipDate'] ?? null;
 $per_FriendDate     = $personData['per_FriendDate'] ?? '';
 $per_Facebook       = $personData['per_Facebook'] ?? '';
+$per_X              = $personData['per_Twitter'] ?? '';
 $per_Telegram       = $personData['per_Telegram'] ?? '';
+$per_LinkedIn       = $personData['per_LinkedIn'] ?? '';
 $per_Max            = $personData['per_Max'] ?? '';
 $per_VK             = $personData['per_VK'] ?? '';
 $per_WorkEmail      = $personData['per_WorkEmail'] ?? '';
@@ -149,7 +151,9 @@ if ($person->isMale()) {
                     <?php
                     $perSocialLinks = [
                         ['network' => 'facebook', 'label' => 'Facebook', 'icon' => 'fa-brands fa-facebook', 'value' => $per_Facebook, 'base' => 'https://www.facebook.com/', 'prefix' => ''],
+                        ['network' => 'x', 'label' => 'X', 'icon' => 'fa-brands fa-x-twitter', 'value' => $per_X, 'base' => 'https://www.x.com/', 'prefix' => '@'],
                         ['network' => 'telegram', 'label' => 'Telegram', 'icon' => 'fa-brands fa-telegram', 'value' => $per_Telegram, 'base' => 'https://t.me/', 'prefix' => '@'],
+                        ['network' => 'linkedin', 'label' => 'LinkedIn', 'icon' => 'fa-brands fa-linkedin', 'value' => $per_LinkedIn, 'base' => 'https://www.linkedin.com/in/', 'prefix' => ''],
                         ['network' => 'max', 'label' => 'MAX', 'icon' => 'fa-solid fa-comment-dots', 'value' => $per_Max, 'base' => 'https://max.ru/', 'prefix' => ''],
                         ['network' => 'vk', 'label' => 'VKontakte', 'icon' => 'fa-brands fa-vk', 'value' => $per_VK, 'base' => 'https://vk.com/', 'prefix' => ''],
                     ];
@@ -198,6 +202,9 @@ if ($person->isMale()) {
                     <?php } ?>
                     <?php if (AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) { ?>
                         <a class="dropdown-item" id="addGroup"><i class="fa-solid fa-users me-2"></i><?= gettext("Assign New Group") ?></a>
+                    <?php } ?>
+                    <?php if ($convertToFamilyCsrfToken !== null) { ?>
+                        <a class="dropdown-item" href="#" id="convertToFamily" data-person-id="<?= (int) $iPersonID ?>" data-csrf-token="<?= InputUtils::escapeAttribute($convertToFamilyCsrfToken) ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext('Convert to Family') ?></a>
                     <?php } ?>
                     <?php if ($fam_ID !== '' && $familyHasCoords) { ?>
                         <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/map/neighbors?familyId=<?= $fam_ID ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext("Find Neighbors") ?></a>
