@@ -99,6 +99,7 @@ Admin → Email Log (`/admin/email/log`) — строка на каждого п
 Два разных выключателя, не путать:
 
 - Меню Communication → Email/Text зависит от права пользователя `bEmailMailto`, а не от системного флага: `Menu.php:229-233`, `User::isEmailEnabled()` (`src/ChurchCRM/model/ChurchCRM/User.php:182-188`); администратору доступно всегда.
+- Кнопка «Мессенджеры» в корзине и страница `/plugins/messenger/send` открываются по тому же праву `bEmailMailto` (`src/people/views/cart/cartview.php:40`, `src/plugins/core/messenger/routes/routes.php` — `EmailRoleAuthMiddleware`), но от `bEnabledEmail` и SMTP не зависят: нужны только токены ботов в настройках плагина messenger.
 - Фактическая отправка требует `bEnabledEmail` и валидного SMTP: письма не уходят (в журнале `skipped`), кнопки «Отправить письмо» на карточках людей, списке людей и галерее фото не подключаются (`src/people/views/person-view.php:40`, `person-list.php:43`, `photo-gallery.php:28`), ссылка «Forgot password?» скрыта, и маршруты сброса пароля не регистрируются (`src/session/templates/begin-session.php:84`, `src/session/routes/password-reset.php:20`).
 - Админский подраздел Communication → Admin → Email Settings / Email Log / Email Debug виден администратору всегда (`Menu.php:235-240`): настройка и диагностика остаются доступными при выключенной почте.
 
