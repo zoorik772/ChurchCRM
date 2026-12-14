@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\SurnameUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -420,7 +421,7 @@ class FamilyService
 
             $family = new Family();
             $family
-                ->setName($person->getLastName())
+                ->setName(SurnameUtils::familyName((string) $person->getLastName()))
                 ->setAddress1($person->getAddress1())
                 ->setAddress2($person->getAddress2())
                 ->setCity($person->getCity())

@@ -33,6 +33,7 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\RedirectUtils;
+use ChurchCRM\Utils\SurnameUtils;
 use ChurchCRM\view\PageHeader;
 use ChurchCRM\view\SocialIcon;
 use Propel\Runtime\Propel;
@@ -476,11 +477,11 @@ if (isset($_POST['PersonSubmit']) || isset($_POST['PersonSubmitAndAdd'])) {
         }
 
         // New Family (add)
-        // Family will be named by the Last Name.
+        // The family name is the member's surname in its plural family form.
         if ($iFamily === -1) {
             $family = new Family();
             $family
-                ->setName($sLastName)
+                ->setName(SurnameUtils::familyName($sLastName))
                 ->setAddress1($sAddress1)
                 ->setAddress2($sAddress2)
                 ->setCity($sCity)
