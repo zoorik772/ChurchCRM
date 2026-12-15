@@ -2,15 +2,17 @@
 
 Боевая установка — форк ChurchCRM **7.8.8** в `~/churchcrm-prod`. Версия приложения
 и версия базы совпадают: `version_ver` в базе и `src/composer.json` в образе —
-одно и то же число. При смене образа первый же запрос сам доводит базу до версии
-кода (по одному скрипту `src/mysql/upgrade.json` на запрос), поэтому ручной запуск
-SQL не нужен.
+одно и то же число. При смене образа на новую версию первый же запрос сам доводит
+базу до версии кода (по одному скрипту `src/mysql/upgrade.json` на запрос),
+поэтому ручной запуск SQL не нужен. Исключение — новая миграция форка,
+добавленная в блок `current` без смены версии: её накатывают вручную один раз
+до переключения образа, см. раздел «Миграция форка без смены версии».
 
 ## Что где лежит
 
 | Путь | Что это |
 | --- | --- |
-| `~/churchcrm-prod/compose.yaml` | боевой стек (веб + база), образ `churchcrm-fork:7.8.8-prod1` |
+| `~/churchcrm-prod/compose.yaml` | боевой стек (веб + база), образ `churchcrm-fork:7.8.8-prod1`; следующая сборка — `churchcrm-fork:7.8.8-prod2` |
 | `~/churchcrm-prod/config/Config.php` | настройки подключения к базе (монтируется только для чтения) |
 | `~/churchcrm-prod/config/uploads.ini` | лимиты загрузки PHP |
 | `~/churchcrm-prod/plugins-community/` | плагины, установленные через интерфейс (telegram-client) |
@@ -22,25 +24,64 @@ SQL не нужен.
 
 ## Сборка образа
 
-Только из чистой выгрузки ветки, не из рабочего каталога:
+Только из чистой выгрузки ветки, не из рабочего каталога. Каждая новая сборка
+получает следующий тег (`7.8.8-prod2`, затем `7.8.8-prod3`); прежний тег не
+перезаписывать — он нужен для отката:
 
 ```bash
+NEXT_TAG=7.8.8-prod2
 mkdir -p /tmp/churchcrm-build-788
 git archive --format=tar release/prod-1 | tar -x -C /tmp/churchcrm-build-788
 docker build -f /tmp/churchcrm-build-788/docker/prod/Dockerfile \
-  -t churchcrm-fork:7.8.8-prod1 /tmp/churchcrm-build-788
+  -t churchcrm-fork:$NEXT_TAG /tmp/churchcrm-build-788
 ```
 
 Что проверять у готового образа:
 
 ```bash
-docker run --rm --entrypoint php churchcrm-fork:7.8.8-prod1 -r \
+docker run --rm --entrypoint php churchcrm-fork:$NEXT_TAG -r \
   'require "/var/www/html/vendor/autoload.php"; echo Composer\InstalledVersions::getPrettyVersion("churchcrm/crm"), PHP_EOL;'
 # → 7.8.8
 
-docker run --rm --entrypoint sh churchcrm-fork:7.8.8-prod1 -c \
-  'ls /var/www/html/mysql/upgrade/7.8.8-fork-social-networks.sql; grep -o 7.8.8-fork-social-networks.sql /var/www/html/mysql/upgrade.json'
+docker run --rm --entrypoint sh churchcrm-fork:$NEXT_TAG -c \
+  'ls /var/www/html/mysql/upgrade/7.8.8-fork-*.sql; grep -o 7.8.8-fork-social-networks.sql /var/www/html/mysql/upgrade.json; grep -o 7.8.8-fork-group-address.sql /var/www/html/mysql/upgrade.json'
 ```
+
+## Миграция форка без смены версии (7.8.8 → 7.8.8)
+
+Блок `current` в `upgrade.json` срабатывает только для версий базы из
+`versions` (сейчас 7.8.7). Если база уже 7.8.8, а в образ добавлена новая
+колонка форка (например, `7.8.8-fork-group-address.sql` — адрес и координаты
+группы), её накатывают один раз вручную **до переключения образа**: старый код
+лишние колонки не замечает, а новый код сразу обращается к ним на первом же
+запросе.
+
+1. Бэкап: `~/churchcrm-prod/backup.sh`, проверить `gzip -t`.
+2. Накатить скрипт на работающей базе (идемпотентный, повтор безопасен):
+
+```bash
+docker exec -i churchcrm-db-1 sh -c \
+  'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE"' \
+  < ~/ChurchCRM/src/mysql/upgrade/7.8.8-fork-group-address.sql
+```
+
+3. Проверить, что колонки появились (ожидается `5`):
+
+```bash
+docker exec -i churchcrm-db-1 sh -c \
+  'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" "$MARIADB_DATABASE" -N -B' <<'SQL'
+SELECT COUNT(*) FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'group_grp'
+  AND COLUMN_NAME IN ('grp_Address1','grp_City','grp_Latitude','grp_Longitude','grp_GeocodeTriedAt');
+SQL
+```
+
+4. Только после этого переключить образ (раздел «Включение новой версии»).
+
+Скрипт только добавляет пустые колонки, данные не меняет. Откат на прежний образ
+(например, `7.8.8-prod1`) возможен без восстановления базы: версия базы та же,
+лишние колонки старый код не использует. Если колонки нужно убрать, это делают
+по явному решению через `DROP COLUMN`.
 
 ## Включение новой версии
 
@@ -135,4 +176,6 @@ cd ~/churchcrm-prod && docker compose up -d --no-deps web
 локали и регистрация схемы форка в `current` → сборка образа с базой
 `churchcrm/crm:<версия>-php8-apache` → выкладка по этому документу. Версии кода и
 базы выравниваются сами: миграции применяются штатным механизмом `upgrade.json`,
-ручной запуск SQL не нужен.
+ручной запуск SQL не нужен (кроме миграций форка, добавленных без смены версии —
+их накатывают до переключения образа, см. раздел «Миграция форка без смены
+версии»).

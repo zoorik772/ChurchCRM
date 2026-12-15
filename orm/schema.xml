@@ -313,6 +313,11 @@
         <column name="grp_DefaultRole" phpName="DefaultRole" type="SMALLINT" size="9" required="true" defaultValue="0" description="The ID of the default role in this group's RoleList" />
         <column name="grp_Name" phpName="Name" type="VARCHAR" size="50" required="true" defaultValue=""/>
         <column name="grp_Description" phpName="Description" type="LONGVARCHAR"/>
+        <column name="grp_Address1" phpName="Address1" type="VARCHAR" size="255" description="Where the group meets (street line); shown on the map"/>
+        <column name="grp_City" phpName="City" type="VARCHAR" size="50"/>
+        <column name="grp_Latitude" phpName="Latitude" type="DOUBLE"/>
+        <column name="grp_Longitude" phpName="Longitude" type="DOUBLE"/>
+        <column name="grp_GeocodeTriedAt" phpName="GeocodeTriedAt" type="TIMESTAMP" description="When geocoding last answered for the address; set with no coordinates means no match was found, NULL means never tried"/>
         <column name="grp_hasSpecialProps" phpName="HasSpecialProps" type="BOOLEAN" defaultValue="0"/>
         <column name="grp_active" phpName="Active" type="BOOLEAN" size="1" required="true"/>
         <column name="grp_include_email_export" phpName="IncludeInEmailExport" type="BOOLEAN" size="1" required="true" description="Should members of this group be included in MailChimp Export"/>

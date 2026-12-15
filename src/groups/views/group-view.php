@@ -311,6 +311,17 @@ $sManagedTitle = $bIsMinistryPool
                 <h3 class="card-title"><i class="fa-solid fa-circle-info me-2"></i><?= gettext('About') ?></h3>
             </div>
             <div class="card-body">
+                <?php if ($thisGroup->getAddress() !== ''): ?>
+                <div class="d-flex mb-2">
+                    <i class="fa-solid fa-location-dot me-2 mt-1 text-body-secondary"></i>
+                    <div>
+                        <div><?= InputUtils::escapeHTML($thisGroup->getAddress()) ?></div>
+                        <a href="<?= InputUtils::escapeAttribute($thisGroup->getDirectionsUrl()) ?>" target="_blank" rel="noopener noreferrer" class="small">
+                            <i class="fa-solid fa-diamond-turn-right me-1"></i><?= gettext('Directions') ?>
+                        </a>
+                    </div>
+                </div>
+                <?php endif; ?>
                 <?php if ($thisGroup->getDescription()): ?>
                 <p class="text-body-secondary mb-0"><?= InputUtils::escapeHTML($thisGroup->getDescription()) ?></p>
                 <?php else: ?>
@@ -426,7 +437,6 @@ $sManagedTitle = $bIsMinistryPool
                 <?php foreach ($groupSpecificProps as $prop): ?>
                 <div class="list-group-item">
                     <div class="fw-bold"><?= InputUtils::escapeHTML($prop->getName()) ?></div>
-                    <span class="badge bg-secondary-lt text-secondary me-1"><?= InputUtils::escapeHTML($aPropTypes[$prop->getTypeId()] ?? '') ?></span>
                     <?php if ($prop->getDescription()): ?>
                     <span class="text-body-secondary small"><?= InputUtils::escapeHTML($prop->getDescription()) ?></span>
                     <?php endif; ?>

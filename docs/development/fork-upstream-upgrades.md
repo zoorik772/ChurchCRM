@@ -74,9 +74,11 @@ GitHub (`ChurchCRMReleaseManager::checkSystemUpdateAvailable`,
 
 ## 4. Схема базы форка: регистрировать, а не запускать руками
 
-Файл `src/mysql/upgrade/7.8.8-fork-social-networks.sql` (идемпотентный: каждый
-`ADD COLUMN` проверяется через `information_schema`) зарегистрирован последним в
-блоке `current` файла `src/mysql/upgrade.json`:
+Скрипты схемы форка лежат в `src/mysql/upgrade/` и зарегистрированы последними
+в блоке `current` файла `src/mysql/upgrade.json`:
+`7.8.8-fork-social-networks.sql` (поля соцсетей) и
+`7.8.8-fork-group-address.sql` (адрес и координаты группы). Оба идемпотентны:
+каждый `ADD COLUMN` проверяется через `information_schema`.
 
 ```json
   "current": {
@@ -84,7 +86,8 @@ GitHub (`ChurchCRMReleaseManager::checkSystemUpdateAvailable`,
     "scripts": [
       "/mysql/upgrade/7.8.8-role-tables.sql",
       "/mysql/upgrade/7.8.8-telemetry-tiers.sql",
-      "/mysql/upgrade/7.8.8-fork-social-networks.sql"
+      "/mysql/upgrade/7.8.8-fork-social-networks.sql",
+      "/mysql/upgrade/7.8.8-fork-group-address.sql"
     ],
     "dbVersion": "7.8.8"
   }
@@ -98,6 +101,12 @@ GitHub (`ChurchCRMReleaseManager::checkSystemUpdateAvailable`,
 `<версия нового релиза>-fork-<что>.sql` и дописывается в конец нового блока
 `current`**. Так база сама получает и таблицы апстрима, и наши колонки, а версия
 базы совпадает с версией кода. На уже пропатченной базе скрипт ничего не делает.
+
+Исключение — скрипт, добавленный в `current`, когда база уже на версии кода
+(7.8.8 = 7.8.8): блок ждёт версию из `versions` (7.8.7), поэтому сам он не
+запустится. Такой скрипт один раз накатывают на прод вручную по
+`docs/church/PROD-DEPLOY.md`; при следующем обновлении апстрима он
+переименовывается и срабатывает автоматически.
 
 ## 5. Порядок приёма релиза апстрима
 
@@ -188,7 +197,7 @@ GitHub (`ChurchCRMReleaseManager::checkSystemUpdateAvailable`,
 
 - `docker run --rm --entrypoint php churchcrm-fork:<версия>-prod1 -r
   'Composer\InstalledVersions::getPrettyVersion("churchcrm/crm")'` → номер релиза.
-- В образе есть `mysql/upgrade/<версия>-fork-social-networks.sql`, он указан в
+- В образе есть скрипты форка `mysql/upgrade/<версия>-fork-*.sql`, они указаны в
   `mysql/upgrade.json`, есть `admin/data/signatures.json`, `sabre/vobject` в
   `vendor/`.
 
@@ -203,7 +212,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.1.4:8080/Include/Config.
 
 - `version_ver` содержит новую строку с датой выкладки; люди, семьи и учётки —
   те же числа, что в «паспорте» до выкладки; наши колонки соцсетей на месте.
-- В логе приложения три строки `Upgrade DB - …` по всем скриптам блока и
+- В логе приложения строки `Upgrade DB - …` по одной на каждый скрипт блока и
   `Database auto-upgrade completed successfully`, без `ERROR`.
 - Проверка подписей файлов внутри контейнера:
 

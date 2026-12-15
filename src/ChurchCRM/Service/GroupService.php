@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -12,6 +13,7 @@ use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Utils\FunctionsUtils;
+use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -448,5 +450,61 @@ class GroupService
         }
 
         return $members;
+    }
+
+    /**
+     * Find map coordinates for a group's meeting address after it was saved.
+     * A group without a street address is skipped. A definitive answer (coordinates or
+     * no match) is stored on the group; an unavailable service stores nothing, so the
+     * next save tries again.
+     *
+     * @return array{success: bool, reason: string|null}
+     */
+    public function autoGeocodeGroup(Group $group): array
+    {
+        $street = trim((string) $group->getAddress1());
+        if ($street === '') {
+            return ['success' => true, 'reason' => null];
+        }
+
+        $city = trim((string) $group->getCity());
+        if ($city === '') {
+            $group->recordGeocode(null);
+            $group->save();
+
+            return ['success' => false, 'reason' => 'incomplete_address'];
+        }
+
+        $logger = LoggerUtils::getAppLogger();
+
+        try {
+            $outcome = GeoUtils::lookup($street, $city);
+            if ($outcome->isUnavailable()) {
+                $logger->warning('autoGeocodeGroup: geocoding unavailable for group ' . $group->getId());
+
+                return ['success' => false, 'reason' => 'unavailable'];
+            }
+
+            $coords = $outcome->result?->toLatLong() ?? ['Latitude' => 0.0, 'Longitude' => 0.0];
+            $lat = (float) $coords['Latitude'];
+            $lng = (float) $coords['Longitude'];
+
+            if ($lat === 0.0 && $lng === 0.0) {
+                $logger->warning('autoGeocodeGroup: no result for group ' . $group->getId());
+                $group->recordGeocode(null);
+                $group->save();
+
+                return ['success' => false, 'reason' => 'no_result'];
+            }
+
+            $group->recordGeocode(['Latitude' => $lat, 'Longitude' => $lng]);
+            $group->save();
+
+            return ['success' => true, 'reason' => null];
+        } catch (\Throwable $e) {
+            $logger->warning('autoGeocodeGroup: exception for group ' . $group->getId() . ': ' . $e->getMessage());
+
+            return ['success' => false, 'reason' => 'error'];
+        }
     }
 }

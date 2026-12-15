@@ -38,6 +38,19 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
       </div>
       <div class="row mb-4">
+        <div class="col-sm-5">
+          <label for="Address1" class="form-label"><?= gettext('Address') ?>:</label>
+          <input class="form-control" type="text" id="Address1" name="Address1" maxlength="255" value="<?= InputUtils::escapeAttribute($thisGroup->getAddress1() ?? '') ?>">
+        </div>
+        <div class="col-sm-3">
+          <label for="City" class="form-label"><?= gettext('City') ?>:</label>
+          <input class="form-control" type="text" id="City" name="City" maxlength="50" value="<?= InputUtils::escapeAttribute($thisGroup->getCity() ?? '') ?>">
+        </div>
+        <div class="col-sm-4 d-flex align-items-end">
+          <div class="form-text"><?= gettext('Shown on the map. Coordinates are found automatically when you save.') ?></div>
+        </div>
+      </div>
+      <div class="row mb-4">
         <div class="col-sm-3">
           <label for="GroupType" class="form-label"><?= gettext('Type of Group') ?>:</label>
           <?php if ($thisGroup->isSundaySchool()): ?>

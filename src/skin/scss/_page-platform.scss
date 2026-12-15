@@ -251,6 +251,45 @@ body.people-map-fullscreen-active { overflow: hidden; }
   background: var(--tblr-bg-surface-secondary);
 }
 
+.legend-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.layer-toggle.inactive {
+  opacity: .55;
+  text-decoration: line-through;
+}
+
+.legend-layer {
+  padding-top: 4px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(0, 0, 0, .1);
+}
+
+.legend-dot--square { border-radius: 2px; }
+
+.map-group-marker-wrap {
+  background: transparent;
+  border: 0;
+}
+
+.map-group-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid #fff;
+  background: var(--map-group-color, #6c757d);
+  color: #fff;
+  font-size: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+}
+
 .neighbors-map-wrap {
   position: relative;
   overflow: hidden;

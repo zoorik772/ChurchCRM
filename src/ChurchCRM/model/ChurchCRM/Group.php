@@ -5,8 +5,10 @@ namespace ChurchCRM\model\ChurchCRM;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Base\Group as BaseGroup;
+use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
 use ChurchCRM\model\ChurchCRM\Map\ListOptionTableMap;
 use ChurchCRM\Service\AuthService;
+use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use ChurchCRM\Volunteer\Service\VolunteerPoolWriter;
 use Exception;
@@ -23,7 +25,35 @@ use Propel\Runtime\Connection\ConnectionInterface;
  */
 class Group extends BaseGroup
 {
+    use GeocodedAddress;
+
     protected $typeSundaySchool = 4;
+
+    /** Where the group meets, as one line: street and city. */
+    public function getAddress(): string
+    {
+        $parts = array_filter(
+            [trim((string) $this->getAddress1()), trim((string) $this->getCity())],
+            static fn (string $part): bool => $part !== '',
+        );
+
+        return implode(', ', $parts);
+    }
+
+    public function hasAddress(): bool
+    {
+        return trim((string) $this->getAddress1()) !== '';
+    }
+
+    /** Google Maps directions deep-link to the meeting address; empty when no address is set. */
+    public function getDirectionsUrl(): string
+    {
+        if ($this->hasLatitudeAndLongitude()) {
+            return GeoUtils::buildDirectionsUrl('', (float) $this->getLatitude(), (float) $this->getLongitude());
+        }
+
+        return GeoUtils::buildDirectionsUrl($this->getAddress());
+    }
 
     public function isSundaySchool(): bool
     {
@@ -69,6 +99,12 @@ class Group extends BaseGroup
     public function preSave(?ConnectionInterface $con = null): bool
     {
         $this->assertGroupWritable();
+
+        $this->forgetGeocodeOnAddressChange(
+            [GroupTableMap::COL_GRP_ADDRESS1, GroupTableMap::COL_GRP_CITY],
+            [GroupTableMap::COL_GRP_LATITUDE, GroupTableMap::COL_GRP_LONGITUDE, GroupTableMap::COL_GRP_GEOCODETRIEDAT],
+        );
+
         parent::preSave($con);
 
         return true;

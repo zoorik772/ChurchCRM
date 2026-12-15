@@ -52,31 +52,79 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <span class="legend-label"><?= InputUtils::escapeHTML($mapConfig['churchName']) ?></span>
                 </div>
                 <?php endif; ?>
+                <?php if (!empty($mapConfig['layers'])): ?>
+                <div class="legend-title"><?= gettext('Layers') ?></div>
+                <div class="legend-layers">
+                    <?php foreach ($mapConfig['layers'] as $layer): ?>
+                    <button type="button" class="legend legend-pill layer-toggle" data-layer="<?= InputUtils::escapeAttribute($layer['key']) ?>" aria-pressed="true">
+                        <i class="fa-solid <?= InputUtils::escapeAttribute($layer['icon']) ?> me-1" aria-hidden="true"></i>
+                        <span class="legend-label"><?= InputUtils::escapeHTML($layer['label']) ?></span>
+                    </button>
+                    <?php endforeach; ?>
+                </div>
+                <?php foreach ($mapConfig['layers'] as $layer): ?>
+                <div class="legend-layer" data-layer-block="<?= InputUtils::escapeAttribute($layer['key']) ?>">
+                    <?php foreach ($layer['legendItems'] as $item): ?>
+                    <button type="button" class="legend legend-item d-flex" data-layer="<?= InputUtils::escapeAttribute($layer['key']) ?>" data-legend-id="<?= (int) $item['id'] ?>"
+                            aria-pressed="true" style="--tblr-legend-color: <?= InputUtils::escapeAttribute($item['color']) ?>">
+                        <span class="legend-dot<?= $layer['key'] === 'groups' ? ' legend-dot--square' : '' ?>"></span>
+                        <span class="legend-label"><?= InputUtils::escapeHTML($item['label']) ?></span>
+                    </button>
+                    <?php endforeach; ?>
+                </div>
+                <?php endforeach; ?>
+                <?php else: ?>
                 <div class="legend-title"><?= InputUtils::escapeHTML($mapConfig['legendTitle']) ?></div>
                 <?php foreach ($mapConfig['legendItems'] as $item): ?>
-                    <button type="button" class="legend legend-item d-flex" data-legend-id="<?= (int) $item['id'] ?>"
+                    <button type="button" class="legend legend-item d-flex" data-layer="default" data-legend-id="<?= (int) $item['id'] ?>"
                             aria-pressed="true" style="--tblr-legend-color: <?= InputUtils::escapeAttribute($item['color']) ?>">
                         <span class="legend-dot"></span>
                         <span class="legend-label"><?= InputUtils::escapeHTML($item['label']) ?></span>
                     </button>
                 <?php endforeach; ?>
+                <?php endif; ?>
             </div>
 
             <!-- Mobile legend (below the map card) -->
             <div class="card mt-2 d-block d-sm-none">
                 <div class="card-header py-2">
-                    <strong><?= InputUtils::escapeHTML($mapConfig['legendTitle']) ?></strong>
+                    <strong><?= !empty($mapConfig['layers']) ? gettext('Layers') : InputUtils::escapeHTML($mapConfig['legendTitle']) ?></strong>
                 </div>
                 <div class="card-body py-2">
+                    <?php if (!empty($mapConfig['layers'])): ?>
+                    <div class="legend-layers">
+                        <?php foreach ($mapConfig['layers'] as $layer): ?>
+                        <button type="button" class="legend legend-pill layer-toggle" data-layer="<?= InputUtils::escapeAttribute($layer['key']) ?>" aria-pressed="true">
+                            <i class="fa-solid <?= InputUtils::escapeAttribute($layer['icon']) ?> me-1" aria-hidden="true"></i>
+                            <span class="legend-label"><?= InputUtils::escapeHTML($layer['label']) ?></span>
+                        </button>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php foreach ($mapConfig['layers'] as $layer): ?>
+                    <div class="legend-layer mt-2" data-layer-block="<?= InputUtils::escapeAttribute($layer['key']) ?>">
+                        <div class="legend-title"><?= InputUtils::escapeHTML($layer['label']) ?></div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <?php foreach ($layer['legendItems'] as $item): ?>
+                            <button type="button" class="legend legend-item legend-pill" data-layer="<?= InputUtils::escapeAttribute($layer['key']) ?>" data-legend-id="<?= (int) $item['id'] ?>"
+                                    aria-pressed="true" style="--tblr-legend-color: <?= InputUtils::escapeAttribute($item['color']) ?>">
+                                <span class="legend-dot<?= $layer['key'] === 'groups' ? ' legend-dot--square' : '' ?>"></span>
+                                <span class="legend-label"><?= InputUtils::escapeHTML($item['label']) ?></span>
+                            </button>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                    <?php else: ?>
                     <div class="d-flex flex-wrap gap-2">
                         <?php foreach ($mapConfig['legendItems'] as $item): ?>
-                            <button type="button" class="legend legend-item legend-pill" data-legend-id="<?= (int) $item['id'] ?>"
+                            <button type="button" class="legend legend-item legend-pill" data-layer="default" data-legend-id="<?= (int) $item['id'] ?>"
                                     aria-pressed="true" style="--tblr-legend-color: <?= InputUtils::escapeAttribute($item['color']) ?>">
                                 <span class="legend-dot"></span>
                                 <span class="legend-label"><?= InputUtils::escapeHTML($item['label']) ?></span>
                             </button>
                         <?php endforeach; ?>
                     </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>

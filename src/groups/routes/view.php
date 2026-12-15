@@ -111,22 +111,6 @@ function viewGroup(Request $request, Response $response, array $args): Response
             ->find();
     }
 
-    // Hardcoded type-ID → label map (mirrors Functions.php $aPropTypes)
-    $aPropTypes = [
-        1  => gettext('True / False'),
-        2  => gettext('Date'),
-        3  => gettext('Text Field (50 char)'),
-        4  => gettext('Text Field (100 char)'),
-        5  => gettext('Text Field (long)'),
-        6  => gettext('Year'),
-        7  => gettext('Season'),
-        8  => gettext('Number'),
-        9  => gettext('Person from Group'),
-        10 => gettext('Money'),
-        11 => gettext('Phone Number'),
-        12 => gettext('Custom Drop-Down List'),
-    ];
-
     // ------------------------------------------------------------------ //
     // Permissions
     // ------------------------------------------------------------------ //
@@ -220,7 +204,6 @@ function viewGroup(Request $request, Response $response, array $args): Response
         'rsAssignedPropertyIds' => $rsAssignedPropertyIds,
         'allGroupPropertyDefs'  => $allGroupPropertyDefs,
         'groupSpecificProps'    => $groupSpecificProps,
-        'aPropTypes'            => $aPropTypes,
         'sGlobalMessage'        => $sGlobalMessage,
         'sGlobalMessageClass'   => $sGlobalMessageClass,
         // Volunteer v2 (D23): null unless a volunteer team writes this class's teachers.

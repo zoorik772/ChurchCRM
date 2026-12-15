@@ -42,6 +42,31 @@ function getMapView(Request $request, Response $response, array $args): Response
     $groupName   = null;
     $legendTitle = gettext('Legend');
 
+    $classificationLegendItems = [
+        ['id' => 0, 'label' => gettext('Unassigned'), 'color' => $markerColors[0]],
+    ];
+    foreach (Classification::getAll() as $cls) {
+        $classificationLegendItems[] = [
+            'id'    => $cls->getOptionId(),
+            'label' => $cls->getOptionName(),
+            'color' => $markerColors[$cls->getOptionId() % count($markerColors)],
+        ];
+    }
+
+    $groupTypeLegendItems = [
+        ['id' => 0, 'label' => gettext('Unassigned'), 'color' => $markerColors[0]],
+    ];
+    foreach (ListOptionQuery::create()->filterById('3')->orderByOptionSequence()->find() as $groupType) {
+        $typeId = (int) $groupType->getOptionId();
+        $groupTypeLegendItems[] = [
+            'id'    => $typeId,
+            'label' => $groupType->getOptionName(),
+            'color' => $markerColors[$typeId % count($markerColors)],
+        ];
+    }
+
+    $legendItems = $classificationLegendItems;
+
     if ($groupId !== null && $groupId > 0) {
         $group = GroupQuery::create()->findPk($groupId);
         if ($group !== null) {
@@ -61,18 +86,36 @@ function getMapView(Request $request, Response $response, array $args): Response
         }
     }
 
-    if ($legendType === 'classifications') {
-        $classifications = Classification::getAll();
-        $legendItems     = [
-            ['id' => 0, 'label' => gettext('Unassigned'), 'color' => $markerColors[0]],
+    // The map page shows families, people and groups as switchable layers.
+    // A group map (groupId > 0) and the cart map (groupId = 0) keep one legend.
+    $layers = null;
+    if ($groupId === null) {
+        $layers = [
+            [
+                'key'         => 'families',
+                'label'       => gettext('Families'),
+                'icon'        => 'fa-people-roof',
+                'apiUrl'      => SystemURLs::getRootPath() . '/api/map/families',
+                'legendType'  => 'classifications',
+                'legendItems' => $classificationLegendItems,
+            ],
+            [
+                'key'         => 'people',
+                'label'       => gettext('People'),
+                'icon'        => 'fa-user',
+                'apiUrl'      => SystemURLs::getRootPath() . '/api/map/people',
+                'legendType'  => 'classifications',
+                'legendItems' => $classificationLegendItems,
+            ],
+            [
+                'key'         => 'groups',
+                'label'       => gettext('Groups'),
+                'icon'        => 'fa-users',
+                'apiUrl'      => SystemURLs::getRootPath() . '/api/map/groups',
+                'legendType'  => 'groupTypes',
+                'legendItems' => $groupTypeLegendItems,
+            ],
         ];
-        foreach ($classifications as $cls) {
-            $legendItems[] = [
-                'id'    => $cls->getOptionId(),
-                'label' => $cls->getOptionName(),
-                'color' => $markerColors[$cls->getOptionId() % count($markerColors)],
-            ];
-        }
     }
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -80,19 +123,22 @@ function getMapView(Request $request, Response $response, array $args): Response
     $familyService = new FamilyService();
     $missingCoordinatesCount = $familyService->getMissingCoordinatesCount();
 
+    $isCartMap = $groupName === null && $groupId !== null;
+
     $pageArgs = [
         'sRootPath'          => SystemURLs::getRootPath(),
-        'sPageTitle'         => $groupName !== null ? gettext('Group Map') : gettext('Congregation Map'),
+        'sPageTitle'         => $groupName !== null ? gettext('Group Map') : gettext('Map'),
         'sPageSubtitle'      => $groupName !== null
             ? sprintf(gettext('Showing members of: %s'), $groupName)
-            : gettext('View all families on an interactive map'),
+            : ($isCartMap
+                ? gettext('View all families on an interactive map')
+                : gettext('Families, people and groups on one map')),
         'aBreadcrumbs'       => $groupName !== null
             ? PageHeader::breadcrumbs([
                 [gettext('Groups'), '/groups/dashboard'],
                 [gettext('Map')],
             ])
             : PageHeader::breadcrumbs([
-                [gettext('People'), '/people/dashboard'],
                 [gettext('Map')],
             ]),
         'sPageHeaderButtons' => PageHeader::buttons([
@@ -122,6 +168,7 @@ function getMapView(Request $request, Response $response, array $args): Response
             'legendTitle'   => $legendTitle,
             'apiUrl'        => SystemURLs::getRootPath() . '/api/map/families',
             'legendItems'   => $legendItems,
+            'layers'        => $layers,
             'markerColors'  => $markerColors,
         ],
     ];

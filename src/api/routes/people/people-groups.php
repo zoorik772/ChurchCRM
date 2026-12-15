@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
@@ -918,7 +919,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *         @OA\JsonContent(
      *             @OA\Property(property="groupName", type="string"),
      *             @OA\Property(property="groupType", type="integer"),
-     *             @OA\Property(property="description", type="string")
+     *             @OA\Property(property="description", type="string"),
+     *             @OA\Property(property="groupAddress", type="string", description="Street line where the group meets; map coordinates are found automatically when saved"),
+     *             @OA\Property(property="groupCity", type="string", description="City of the meeting address")
      *         )
      *     ),
      *     @OA\Response(response=200, description="Updated group object"),
@@ -942,10 +945,27 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         $group->setName($input['groupName']);
         $group->setType($input['groupType']);
         $group->setDescription($input['description'] ?? '');
+        if (array_key_exists('groupAddress', $input)) {
+            $group->setAddress1(trim((string) $input['groupAddress']));
+        }
+        if (array_key_exists('groupCity', $input)) {
+            $group->setCity(trim((string) $input['groupCity']));
+        }
+        $addressChanged = $group->isColumnModified(GroupTableMap::COL_GRP_ADDRESS1)
+            || $group->isColumnModified(GroupTableMap::COL_GRP_CITY);
         $group->save();
+        $group->reload();
+        if ($addressChanged) {
+            (new GroupService())->autoGeocodeGroup($group);
+        }
         return SlimUtils::renderJSON($response, $group->toArray());
     })->add(GroupMiddleware::class)
-      ->add(new InputSanitizationMiddleware(['groupName' => 'text', 'description' => 'text']));
+      ->add(new InputSanitizationMiddleware([
+          'groupName'    => 'text',
+          'description'  => 'text',
+          'groupAddress' => 'text',
+          'groupCity'    => 'text',
+      ]));
 
     /**
      * @OA\Delete(

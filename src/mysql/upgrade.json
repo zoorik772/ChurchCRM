@@ -163,7 +163,7 @@
   },
   "current": {
     "versions": ["7.8.7"],
-    "scripts": ["/mysql/upgrade/7.8.8-role-tables.sql", "/mysql/upgrade/7.8.8-telemetry-tiers.sql", "/mysql/upgrade/7.8.8-fork-social-networks.sql"],
+    "scripts": ["/mysql/upgrade/7.8.8-role-tables.sql", "/mysql/upgrade/7.8.8-telemetry-tiers.sql", "/mysql/upgrade/7.8.8-fork-social-networks.sql", "/mysql/upgrade/7.8.8-fork-group-address.sql"],
     "dbVersion": "7.8.8"
   }
 }

@@ -3,6 +3,7 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
@@ -17,6 +18,10 @@ use Slim\Routing\RouteCollectorProxy;
 $app->group('/map', function (RouteCollectorProxy $group): void {
     $group->get('/families', 'getMapFamilies');
     $group->get('/families/', 'getMapFamilies');
+    $group->get('/people', 'getMapPeople');
+    $group->get('/people/', 'getMapPeople');
+    $group->get('/groups', 'getMapGroups');
+    $group->get('/groups/', 'getMapGroups');
     $group->get('/neighbors/{familyId:[0-9]+}', 'getMapNeighbors')->add(FamilyMiddleware::class);
     $group->get('/neighbors/{familyId:[0-9]+}/', 'getMapNeighbors')->add(FamilyMiddleware::class);
     $group->post('/geocode-all', 'geocodeAllFamilies')->add(new EditRecordsRoleAuthMiddleware());
@@ -148,6 +153,112 @@ function getMapFamilies(Request $request, Response $response, array $args): Resp
                 'phone'            => $family->getHomePhone() ?? '',
             ];
         }
+    }
+
+    return SlimUtils::renderJSON($response, $items);
+}
+
+/**
+ * @OA\Get(
+ *     path="/map/people",
+ *     summary="Get people who have their own geocoded address",
+ *     description="Active people with their own street address and stored coordinates. People who live at their family address are shown as family pins instead.",
+ *     tags={"Map"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Response(response=200, description="Array of map items",
+ *         @OA\JsonContent(type="array", @OA\Items(
+ *             @OA\Property(property="id", type="integer"),
+ *             @OA\Property(property="type", type="string", enum={"person"}),
+ *             @OA\Property(property="name", type="string"),
+ *             @OA\Property(property="salutation", type="string"),
+ *             @OA\Property(property="address", type="string"),
+ *             @OA\Property(property="latitude", type="number", format="float"),
+ *             @OA\Property(property="longitude", type="number", format="float"),
+ *             @OA\Property(property="classificationId", type="integer"),
+ *             @OA\Property(property="profileUrl", type="string"),
+ *             @OA\Property(property="directionsUrl", type="string"),
+ *             @OA\Property(property="phone", type="string")
+ *         ))
+ *     )
+ * )
+ */
+function getMapPeople(Request $request, Response $response, array $args): Response
+{
+    $items = [];
+
+    $persons = PersonQuery::create()
+        ->filterByDateDeactivated(null)
+        ->filterByAddress1(null, Criteria::ISNOTNULL)
+        ->where("TRIM(Person.Address1) != ''")
+        ->filterByLatitude(0, Criteria::NOT_EQUAL)
+        ->filterByLongitude(0, Criteria::NOT_EQUAL)
+        ->find();
+
+    foreach ($persons as $person) {
+        $items[] = [
+            'id'               => $person->getId(),
+            'type'             => 'person',
+            'name'             => $person->getFullName(),
+            'salutation'       => $person->getFullName(),
+            'address'          => $person->getAddress(),
+            'latitude'         => (float) $person->getLatitude(),
+            'longitude'        => (float) $person->getLongitude(),
+            'classificationId' => (int) $person->getClsId(),
+            'profileUrl'       => $person->getViewURI(),
+            'directionsUrl'    => $person->getDirectionsUrl(),
+            'phone'            => $person->getBestPhone(),
+        ];
+    }
+
+    return SlimUtils::renderJSON($response, $items);
+}
+
+/**
+ * @OA\Get(
+ *     path="/map/groups",
+ *     summary="Get active groups whose meeting address has coordinates",
+ *     tags={"Map"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Response(response=200, description="Array of map items",
+ *         @OA\JsonContent(type="array", @OA\Items(
+ *             @OA\Property(property="id", type="integer"),
+ *             @OA\Property(property="type", type="string", enum={"group"}),
+ *             @OA\Property(property="name", type="string"),
+ *             @OA\Property(property="salutation", type="string"),
+ *             @OA\Property(property="address", type="string"),
+ *             @OA\Property(property="latitude", type="number", format="float"),
+ *             @OA\Property(property="longitude", type="number", format="float"),
+ *             @OA\Property(property="groupTypeId", type="integer"),
+ *             @OA\Property(property="profileUrl", type="string"),
+ *             @OA\Property(property="directionsUrl", type="string")
+ *         ))
+ *     )
+ * )
+ */
+function getMapGroups(Request $request, Response $response, array $args): Response
+{
+    $items = [];
+
+    $groups = GroupQuery::create()
+        ->filterByActive(true)
+        ->filterByLatitude(0, Criteria::NOT_EQUAL)
+        ->filterByLongitude(0, Criteria::NOT_EQUAL)
+        ->orderByName()
+        ->find();
+
+    foreach ($groups as $group) {
+        $items[] = [
+            'id'            => $group->getId(),
+            'type'          => 'group',
+            'name'          => $group->getName(),
+            'salutation'    => $group->getName(),
+            'address'       => $group->getAddress(),
+            'latitude'      => (float) $group->getLatitude(),
+            'longitude'     => (float) $group->getLongitude(),
+            'groupTypeId'   => (int) $group->getType(),
+            'profileUrl'    => $group->getViewURI(),
+            'directionsUrl' => $group->getDirectionsUrl(),
+        ];
     }
 
     return SlimUtils::renderJSON($response, $items);

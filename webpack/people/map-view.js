@@ -432,31 +432,78 @@ if (cfg && document.getElementById("map")) {
   legendControl.onAdd = () => document.getElementById("map-legend");
   legendControl.addTo(map);
 
-  // -- Colour lookup (keyed by legend item id) --------------------------------
-  // Build from cfg.legendItems so marker colors always match the legend exactly,
-  // regardless of whether ids are sequential or sparse database OptionIds.
-  const legendColorMap = {};
-  for (const item of cfg.legendItems || []) {
-    legendColorMap[item.id] = item.color;
+  // -- Layers -------------------------------------------------------------
+  // The map page has three switchable layers (families, people, groups); a
+  // group map or the cart map has one unnamed layer built from cfg.legendItems.
+  const isLayered = Array.isArray(cfg.layers) && cfg.layers.length > 0;
+  const withGroupId = (url, groupId) => (groupId !== null && groupId !== undefined ? `${url}?groupId=${groupId}` : url);
+
+  const layerDefs = isLayered
+    ? cfg.layers.map((layer) => ({
+        key: layer.key,
+        apiUrl: layer.apiUrl,
+        legendType: layer.legendType,
+        legendItems: layer.legendItems || [],
+      }))
+    : [
+        {
+          key: "default",
+          apiUrl: withGroupId(cfg.apiUrl, cfg.groupId),
+          legendType: cfg.legendType,
+          legendItems: cfg.legendItems || [],
+        },
+      ];
+
+  // Layer key -> { markers: { legendId: [Leaflet marker] }, visible }
+  const layerState = {};
+  const layerColorMaps = {};
+
+  for (const def of layerDefs) {
+    layerState[def.key] = { markers: {}, visible: true };
+    const colors = {};
+    for (const item of def.legendItems) {
+      colors[item.id] = item.color;
+    }
+    layerColorMaps[def.key] = colors;
   }
 
-  const colorFor = (id) => legendColorMap[id] || cfg.markerColors[id % cfg.markerColors.length] || "#6c757d";
+  const legendIdFor = (def, item) => {
+    if (def.legendType === "roles") return item.roleId || 0;
+    if (def.legendType === "groupTypes") return item.groupTypeId || 0;
+    return item.classificationId || 0;
+  };
 
-  // -- Legend key: roleId in group mode, classificationId otherwise -----------
-  const legendIdFor = (item) => (cfg.legendType === "roles" ? item.roleId || 0 : item.classificationId || 0);
+  // Colours come from the server-built legend so markers always match the legend,
+  // regardless of whether ids are sequential or sparse database OptionIds.
+  const colorFor = (layerKey, id) => {
+    const colors = layerColorMaps[layerKey] || {};
+    return colors[id] || cfg.markerColors[Math.abs(id) % cfg.markerColors.length] || "#6c757d";
+  };
 
-  // -- Marker tracking (keyed by legend ID) -----------------------------------
-  const classMarkers = {};
-
-  const addMarker = (item) => {
-    const color = colorFor(legendIdFor(item));
-    const marker = L.circleMarker([item.latitude, item.longitude], {
-      radius: 8,
-      color,
-      fillColor: color,
-      fillOpacity: 0.85,
-      weight: 2,
+  // Group meeting places use a rounded-square pin so they stand out from the
+  // round family and person markers; the fill carries the group type colour.
+  const groupIcon = (color) =>
+    L.divIcon({
+      className: "map-group-marker-wrap",
+      html: `<span class="map-group-marker" style="--map-group-color: ${color}"><i class="fa-solid fa-users" aria-hidden="true"></i></span>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+      popupAnchor: [0, -14],
     });
+
+  const addMarker = (def, item) => {
+    const cid = legendIdFor(def, item);
+    const color = colorFor(def.key, cid);
+    const marker =
+      item.type === "group"
+        ? L.marker([item.latitude, item.longitude], { icon: groupIcon(color) })
+        : L.circleMarker([item.latitude, item.longitude], {
+            radius: 8,
+            color,
+            fillColor: color,
+            fillOpacity: 0.85,
+            weight: 2,
+          });
 
     marker.bindPopup(() => {
       let html = `<strong><a href="${item.profileUrl}">${item.salutation}</a></strong><br>${item.address}`;
@@ -473,39 +520,49 @@ if (cfg && document.getElementById("map")) {
     });
     marker.addTo(map);
 
-    const cid = legendIdFor(item);
-    if (!classMarkers[cid]) {
-      classMarkers[cid] = [];
+    if (!layerState[def.key].markers[cid]) {
+      layerState[def.key].markers[cid] = [];
     }
-    classMarkers[cid].push(marker);
+    layerState[def.key].markers[cid].push(marker);
   };
 
-  // -- Fetch family/person data from the REST API -----------------------------
-  let apiUrl = cfg.apiUrl;
-  if (cfg.groupId !== null && cfg.groupId !== undefined) {
-    apiUrl += `?groupId=${cfg.groupId}`;
-  }
-
-  // Legend IDs the user has toggled off — reapplied after a marker reload so a
-  // bulk geocode doesn't silently turn every hidden classification back on.
-  const inactiveLegendIds = () => {
+  // -- Fetch map data from the REST API ----------------------------------------
+  // Legend IDs the user has toggled off in a layer — reapplied after a marker
+  // reload so a bulk geocode doesn't silently turn hidden markers back on.
+  const inactiveLegendIds = (layerKey) => {
     const ids = new Set();
-    for (const el of document.querySelectorAll(".legend-item.inactive")) {
+    for (const el of document.querySelectorAll(`.legend-item[data-layer="${layerKey}"].inactive`)) {
       ids.add(Number.parseInt(el.dataset.legendId, 10));
     }
     return ids;
   };
 
-  const loadFamilyMarkers = () => {
-    // Drop existing family markers (the church marker is not tracked here).
-    for (const cid of Object.keys(classMarkers)) {
-      for (const m of classMarkers[cid]) {
+  const applyLayerVisibility = (layerKey) => {
+    const state = layerState[layerKey];
+    const hidden = inactiveLegendIds(layerKey);
+    for (const cid of Object.keys(state.markers)) {
+      const visible = state.visible && !hidden.has(Number.parseInt(cid, 10));
+      for (const m of state.markers[cid]) {
+        if (visible) {
+          m.addTo(map);
+        } else {
+          map.removeLayer(m);
+        }
+      }
+    }
+  };
+
+  const loadLayerMarkers = (def) => {
+    // Drop existing markers of this layer (the church marker is not tracked here).
+    const state = layerState[def.key];
+    for (const cid of Object.keys(state.markers)) {
+      for (const m of state.markers[cid]) {
         map.removeLayer(m);
       }
-      delete classMarkers[cid];
+      delete state.markers[cid];
     }
 
-    return fetch(apiUrl, { credentials: "same-origin" })
+    return fetch(def.apiUrl, { credentials: "same-origin" })
       .then((res) => {
         if (!res.ok) {
           throw new Error(`API error ${res.status}`);
@@ -514,56 +571,68 @@ if (cfg && document.getElementById("map")) {
       })
       .then((items) => {
         for (const item of items) {
-          addMarker(item);
+          addMarker(def, item);
         }
-        // Re-hide markers for classifications that were toggled off.
-        const hidden = inactiveLegendIds();
-        for (const cid of Object.keys(classMarkers)) {
-          if (hidden.has(Number.parseInt(cid, 10))) {
-            for (const m of classMarkers[cid]) {
-              map.removeLayer(m);
-            }
-          }
-        }
+        applyLayerVisibility(def.key);
       })
       .catch((err) => {
-        console.error("Map: failed to load family data", err);
+        console.error(`Map: failed to load ${def.key} data`, err);
       });
   };
 
-  loadFamilyMarkers();
+  const loadAllMarkers = () => Promise.all(layerDefs.map(loadLayerMarkers));
+
+  loadAllMarkers();
 
   // Repaint markers in place when a bulk geocode reports new coordinates.
   document.addEventListener(FAMILY_DATA_CHANGED, () => {
-    loadFamilyMarkers();
+    loadAllMarkers();
   });
 
-  // -- Legend item click/keyboard interaction ---------------------------------
+  // -- Legend item and layer interaction --------------------------------------
   // Tabler .legend buttons replace raw checkboxes; toggle .inactive (our hook) and .legend-off (Tabler styling).
-  // Desktop and mobile share the same legendId so both stay in sync.
+  // Desktop and mobile share the same data-layer + data-legend-id so both stay in sync.
   // aria-pressed is kept in sync so screen readers report the toggled state.
   const toggleLegendItem = (item) => {
+    const layerKey = item.dataset.layer;
     const legendId = Number.parseInt(item.dataset.legendId, 10);
     const isActive = !item.classList.contains("inactive");
 
-    // Toggle all items with the same legendId (desktop + mobile)
-    for (const sibling of document.querySelectorAll(`.legend-item[data-legend-id="${legendId}"]`)) {
+    // Toggle all items with the same layer + legendId (desktop + mobile)
+    for (const sibling of document.querySelectorAll(
+      `.legend-item[data-layer="${layerKey}"][data-legend-id="${legendId}"]`,
+    )) {
       sibling.classList.toggle("inactive", isActive);
       sibling.classList.toggle("legend-off", isActive);
       sibling.setAttribute("aria-pressed", isActive ? "false" : "true");
     }
 
-    // Show / hide matching map markers
-    for (const m of classMarkers[legendId] || []) {
-      if (isActive) {
-        map.removeLayer(m);
-      } else {
-        m.addTo(map);
-      }
+    if (layerState[layerKey]) {
+      applyLayerVisibility(layerKey);
     }
+  };
+
+  const toggleLayer = (chip) => {
+    const layerKey = chip.dataset.layer;
+    const state = layerState[layerKey];
+    if (!state) return;
+    state.visible = !state.visible;
+
+    for (const sibling of document.querySelectorAll(`.layer-toggle[data-layer="${layerKey}"]`)) {
+      sibling.classList.toggle("inactive", !state.visible);
+      sibling.setAttribute("aria-pressed", state.visible ? "true" : "false");
+    }
+    for (const block of document.querySelectorAll(`.legend-layer[data-layer-block="${layerKey}"]`)) {
+      block.classList.toggle("d-none", !state.visible);
+    }
+
+    applyLayerVisibility(layerKey);
   };
 
   for (const item of document.querySelectorAll(".legend-item")) {
     item.addEventListener("click", () => toggleLegendItem(item));
+  }
+  for (const chip of document.querySelectorAll(".layer-toggle")) {
+    chip.addEventListener("click", () => toggleLayer(chip));
   }
 }

@@ -59,6 +59,8 @@ function initializeGroupEditor() {
       groupName: $("input[name='Name']").val(),
       description: $("textarea[name='Description']").val(),
       groupType: $("select[name='GroupType'] option:selected").val(),
+      groupAddress: $("#Address1").val(),
+      groupCity: $("#City").val(),
     };
 
     $.ajax({
