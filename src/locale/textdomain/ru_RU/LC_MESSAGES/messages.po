@@ -28524,3 +28524,7 @@ msgstr "Вам нужны данные базы данных от вашего �
 msgid "database setup troubleshooting guide"
 msgstr "руководство по устранению неполадок при настройке базы данных"
 
+#: 
+msgid "Qualifications are granted on the ministry page, in the Volunteers tab."
+msgstr "Квалификацию присваивают на странице служения, во вкладке «Волонтеры»."
+

@@ -50,6 +50,15 @@
   значение в `config_cfg` (`sPhoneFormat`, `sPhoneFormatCell`,
   `sPhoneFormatWithExt`), а не код, и настраивается в каждом инстансе отдельно.
 
+- **Подсказка в пустой вкладке «Служение» карточки человека** (в `release/prod-1`,
+  в образ `7.8.8-prod1` не входит — ждёт следующей сборки): в
+  `src/people/views/person-view.php` добавлен текст, что квалификацию присваивают
+  на странице служения во вкладке «Волонтеры», и кнопка «Служения»
+  (`/ministries/dashboard`) — её видит только тот, кому открыт раздел служений
+  (`isVolunteerCoordinatorEnabled()`). Новая строка перевода — в
+  `src/locale/i18n/ru_RU.json`, `locale/messages.po` и
+  `src/locale/textdomain/ru_RU/LC_MESSAGES/messages.po`/`.mo`.
+
 Всё остальное — код релиза 7.8.8, включая подсистему ролей и прав, новый раздел
 настроек и модуль финансов QuickBooks.
 

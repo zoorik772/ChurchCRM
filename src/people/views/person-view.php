@@ -722,6 +722,17 @@ if ($person->isMale()) {
                                 <p class="empty-subtitle text-body-secondary">
                                     <?= gettext('Once this person is qualified for a position they appear here, along with the dates they are scheduled to serve.') ?>
                                 </p>
+                                <p class="text-body-secondary">
+                                    <?= gettext('Qualifications are granted on the ministry page, in the Volunteers tab.') ?>
+                                </p>
+                                <?php if (AuthenticationManager::getCurrentUser()->isVolunteerCoordinatorEnabled()) : ?>
+                                    <div class="empty-action">
+                                        <a class="btn btn-outline-primary" id="person-volunteer-open-ministries"
+                                           href="<?= SystemURLs::getRootPath() ?>/ministries/dashboard">
+                                            <i class="fa-solid fa-sitemap me-1"></i><?= gettext('Ministries') ?>
+                                        </a>
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         <?php else : ?>
                             <div class="row g-3">

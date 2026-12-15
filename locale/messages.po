@@ -14049,6 +14049,10 @@ msgstr ""
 msgid "Qualification not found"
 msgstr ""
 
+msgid "Qualifications are granted on the ministry page, in the Volunteers tab."
+msgstr ""
+
+
 msgid "Qualified for"
 msgstr ""
 
