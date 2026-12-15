@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\Property;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\PropertyTypeQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
 
 /**
@@ -28,6 +29,9 @@ class PropertyService
      * PropertyType objects are fetched lazily when accessed via
      * $rp->getProperty() / $prop->getPropertyType().
      *
+     * Ordered by property type, then by property name, so the rows of one type
+     * stay together in the list. A property without a type still appears.
+     *
      * @param Family|Person $entity
      */
     public static function getAssigned($entity): ObjectCollection
@@ -36,6 +40,9 @@ class PropertyService
             ->filterByRecordId($entity->getId())
             ->usePropertyQuery()
                 ->filterByProClass(self::classFor($entity))
+                ->usePropertyTypeQuery(null, Criteria::LEFT_JOIN)
+                    ->orderByPrtName()
+                ->endUse()
                 ->orderByProName()
             ->endUse()
             ->find();
