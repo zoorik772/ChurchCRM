@@ -26,7 +26,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <div class="row">
                 <div class="col-md-6">
                     <div class="mb-3">
-                        <label class="form-label required" for="class"><?= gettext('Class') ?></label>
+                        <label class="form-label required" for="class"><?= gettext('Applies to') ?></label>
                         <select class="form-select <?= isset($errors['class']) ? 'is-invalid' : '' ?>" id="class" name="class" required>
                             <?php foreach ($classLabels as $classValue => $classLabel): ?>
                             <option value="<?= $classValue ?>" <?= $class === $classValue ? 'selected' : '' ?>><?= InputUtils::escapeHTML($classLabel) ?></option>
@@ -50,6 +50,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <?php if (isset($errors['name'])): ?>
                         <div class="invalid-feedback d-block"><?= InputUtils::escapeHTML($errors['name']) ?></div>
                         <?php endif; ?>
+                        <small class="form-text text-body-secondary"><?= gettext('The name of the category, for example "General" or "Health".') ?></small>
                     </div>
                 </div>
 

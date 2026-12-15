@@ -78,6 +78,17 @@ function listProperties(Request $request, Response $response, array $args): Resp
         ];
     }
 
+    $propertiesTitle = match ($sType) {
+        'p' => gettext('Person Properties'),
+        'f' => gettext('Family Properties'),
+        'g' => gettext('Group Properties'),
+    };
+    $pageSubtitle = match ($sType) {
+        'p' => gettext('Properties that can be assigned to a person'),
+        'f' => gettext('Properties that can be assigned to a family'),
+        'g' => gettext('Properties that can be assigned to a group'),
+    };
+
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
     $pageArgs = [
         'sRootPath' => SystemURLs::getRootPath(),
@@ -85,9 +96,10 @@ function listProperties(Request $request, Response $response, array $args): Resp
         'sTypeName' => $sTypeName,
         'sRecordType' => $sRecordType,
         'sTypeIcon' => $sTypeIcon,
+        'propertiesTitle' => $propertiesTitle,
         'groups' => $groups,
-        'sPageTitle' => $sTypeName . ' ' . gettext('Property List'),
-        'sPageSubtitle' => gettext('Define custom properties that can be assigned to') . ' ' . strtolower($sTypeName) . ' ' . gettext('records'),
+        'sPageTitle' => $propertiesTitle,
+        'sPageSubtitle' => $pageSubtitle,
     ];
 
     return $renderer->render($response, 'property-list.php', $pageArgs);

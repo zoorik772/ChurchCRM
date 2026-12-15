@@ -575,7 +575,12 @@ if ($person->isMale()) {
         <!-- Properties Card (sidebar) -->
         <div class="mb-4">
             <div class="d-flex align-items-center mb-2">
-                <h4 class="m-0"><i class="fa-solid fa-hashtag me-1"></i> <?= gettext('Properties') ?></h4>
+                <h4 class="m-0">
+                    <i class="fa-solid fa-hashtag me-1"></i> <?= gettext('Properties') ?>
+                    <span class="text-body-secondary small" role="img" aria-label="<?= InputUtils::escapeAttribute(gettext('Properties are labels such as "Active volunteer" or "Home group leader". They are set up under Property Types.')) ?>" title="<?= InputUtils::escapeAttribute(gettext('Properties are labels such as "Active volunteer" or "Home group leader". They are set up under Property Types.')) ?>">
+                        <i class="fa-solid fa-circle-question" aria-hidden="true"></i>
+                    </span>
+                </h4>
                 <?php if ($bOkToEdit && count($allPersonProperties) > count($assignedPersonProperties)) : ?>
                 <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-print-none" id="add-person-property-btn" data-bs-toggle="modal" data-bs-target="#add-person-property-modal"><i class="fa-solid fa-plus me-1"></i><?= gettext('Add Property') ?></button>
                 <?php endif; ?>

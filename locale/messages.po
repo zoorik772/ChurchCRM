@@ -757,6 +757,15 @@ msgstr ""
 msgid "A position with that name already exists in this ministry"
 msgstr ""
 
+msgid "A property is a ready-made label attached in the card itself. Permanent fields of the card, such as a baptism date, are set up as custom fields."
+msgstr ""
+
+msgid "A property type groups related properties, for example \"General\" or \"Health\"."
+msgstr ""
+
+msgid "A property type is a category that groups properties. For example, the type \"General\" holds the properties \"Active volunteer\" and \"Home group leader\"."
+msgstr ""
+
 msgid "A recurring event needs a last date, so it is back to {{date}}."
 msgstr ""
 
@@ -6655,6 +6664,9 @@ msgstr ""
 msgid "Example: \"l, j F Y\" produces \"Friday, 7 March 2025\". Any other characters (spaces, commas, slashes) appear as typed."
 msgstr ""
 
+msgid "Example: the type \"General\" holds \"Active volunteer\" and \"Home group leader\"; the type \"Health\" holds \"Disability\" with the prompt \"Disability group\"."
+msgstr ""
+
 msgid "Exclude"
 msgstr ""
 
@@ -7228,6 +7240,9 @@ msgstr ""
 msgid "Families, people and groups"
 msgstr ""
 
+msgid "Families, people and groups on one map"
+msgstr ""
+
 msgid "Family"
 msgstr ""
 
@@ -7292,6 +7307,9 @@ msgid "Family Properties"
 msgstr ""
 
 msgid "Family Property"
+msgstr ""
+
+msgid "Family Property Editor"
 msgstr ""
 
 msgid "Family Role"
@@ -8402,6 +8420,9 @@ msgid "Group Name"
 msgstr ""
 
 msgid "Group Properties"
+msgstr ""
+
+msgid "Group Property Editor"
 msgstr ""
 
 msgid "Group Reports"
@@ -9858,6 +9879,9 @@ msgstr ""
 msgid "Latvia (Latvija)"
 msgstr ""
 
+msgid "Layers"
+msgstr ""
+
 #, php-format
 msgid "Leader of %s"
 msgstr ""
@@ -10392,6 +10416,9 @@ msgid "Manage My Ministries access, with a ministry or team to manage, is requir
 msgstr ""
 
 msgid "Manage Orphaned Files"
+msgstr ""
+
+msgid "Manage Property Types"
 msgstr ""
 
 msgid "Manage SMS/text messaging tools and settings"
@@ -11808,6 +11835,9 @@ msgid "No properties defined yet"
 msgstr ""
 
 msgid "No properties have been added yet"
+msgstr ""
+
+msgid "No property types exist for this record type yet."
 msgstr ""
 
 msgid "No property types found"
@@ -13264,6 +13294,9 @@ msgstr ""
 msgid "Person Property"
 msgstr ""
 
+msgid "Person Property Editor"
+msgstr ""
+
 msgid "Person already in cart"
 msgstr ""
 
@@ -13961,6 +13994,21 @@ msgid "Properties / Assignments"
 msgstr ""
 
 msgid "Properties Form"
+msgstr ""
+
+msgid "Properties are labels such as \"Active volunteer\" or \"Home group leader\". They are set up under Property Types."
+msgstr ""
+
+msgid "Properties are labels you can assign to a person, family, or group. They appear in the Properties section of the card."
+msgstr ""
+
+msgid "Properties that can be assigned to a family"
+msgstr ""
+
+msgid "Properties that can be assigned to a group"
+msgstr ""
+
+msgid "Properties that can be assigned to a person"
 msgstr ""
 
 msgid "Property"
@@ -15976,6 +16024,9 @@ msgstr ""
 msgid "Shown in the sidebar, on the login page and in emails. Uploading a logo replaces the ChurchCRM branding everywhere it appears."
 msgstr ""
 
+msgid "Shown on the map. Coordinates are found automatically when you save."
+msgstr ""
+
 #. Context: countries
 msgid "Sierra Leone"
 msgstr ""
@@ -17402,6 +17453,9 @@ msgstr ""
 msgid "The head of household and spouse both have their own email"
 msgstr ""
 
+msgid "The label shown in the card, for example \"Active volunteer\"."
+msgstr ""
+
 msgid "The last administrator cannot be deleted."
 msgstr ""
 
@@ -17461,6 +17515,9 @@ msgstr ""
 
 #, php-format
 msgid "The name can be at most %d characters"
+msgstr ""
+
+msgid "The name of the category, for example \"General\" or \"Health\"."
 msgstr ""
 
 msgid "The name of the empty database you created. Copy it exactly as shown; some hosts add your account name to the front."
@@ -20173,6 +20230,9 @@ msgid "What needs changing?"
 msgstr ""
 
 msgid "What needs your attention this week"
+msgstr ""
+
+msgid "What properties are for"
 msgstr ""
 
 msgid "What the check found"

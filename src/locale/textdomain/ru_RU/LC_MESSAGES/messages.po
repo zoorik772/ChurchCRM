@@ -333,7 +333,7 @@ msgstr "человек из"
 
 #: 
 msgid "Remove"
-msgstr "Удалять"
+msgstr "Убрать"
 
 #: 
 msgid "Yes"
@@ -1156,9 +1156,8 @@ msgid "Select a group"
 msgstr "Выбор группы"
 
 #: 
-#, fuzzy
 msgid "Group Specific Properties"
-msgstr "Особые свойства группы"
+msgstr "Специальные свойства группы"
 
 #: 
 msgid "Enabled"
@@ -1192,11 +1191,11 @@ msgstr "Группа Листинг"
 
 #: 
 msgid "Group Member Properties Editor"
-msgstr "Группа Свойства редактор"
+msgstr "Редактор свойств участника группы"
 
 #: 
 msgid "This group currently has no properties!  You can add them in the Group Editor."
-msgstr "Эта группа в настоящее время не имеет свойств! Вы можете добавить их в редакторе Group."
+msgstr "У этой группы пока нет свойств! Их можно добавить в редакторе группы."
 
 #: 
 msgid "Return to Person Record"
@@ -1211,13 +1210,12 @@ msgid "data for member"
 msgstr "Данные для членов"
 
 #: 
-#, fuzzy
 msgid "Group-Specific Properties Form Editor"
-msgstr "Группа-специфических свойств Редактор форм"
+msgstr "Редактор формы свойств группы"
 
 #: 
 msgid "No properties have been added yet"
-msgstr "Нет свойства, которые были добавлены еще"
+msgstr "Свойства ещё не добавлены"
 
 #: 
 msgid "Other Email"
@@ -1233,9 +1231,8 @@ msgid "Default Role"
 msgstr "По умолчанию Роль"
 
 #: 
-#, fuzzy
 msgid "Group-Specific Properties"
-msgstr "Специфичные-групповые свойства"
+msgstr "Специальные свойства группы"
 
 #: 
 msgid "Letters and Mailing Labels"
@@ -1555,11 +1552,11 @@ msgstr "по"
 
 #: 
 msgid "No, cancel this deletion"
-msgstr "Нет, отменить эту удаление"
+msgstr "Нет, отмена"
 
 #: 
 msgid "Property Editor"
-msgstr "Редактор свойств"
+msgstr "Редактор свойства"
 
 #: 
 #, fuzzy
@@ -1576,7 +1573,7 @@ msgstr "А"
 
 #: 
 msgid "Entering a Prompt value will allow the association of a free-form value."
-msgstr "Ввод этого значения позволит связать значение в произвольной форме."
+msgstr "Если заполнить подсказку, при назначении свойства можно будет ввести своё значение."
 
 #: 
 msgid "Property List"
@@ -1584,20 +1581,19 @@ msgstr "Список свойств"
 
 #: 
 msgid "Prompt"
-msgstr "Запрос"
+msgstr "Подсказка"
 
 #: 
 msgid "Warning"
 msgstr "Предупреждение"
 
 #: 
-#, fuzzy
 msgid "Please confirm deletion of this Property Type"
-msgstr "Пожалуйста, подтвердите удаление этой недвижимости Тип"
+msgstr "Подтвердите удаление типа свойства"
 
 #: 
 msgid "Property Type List"
-msgstr "Тип недвижимости Список"
+msgstr "Типы свойств"
 
 #. Context: queryparameters_qrp
 #: 
@@ -2333,11 +2329,11 @@ msgstr "Добавить доноров в список покупателей"
 
 #: 
 msgid "Family Properties"
-msgstr "Семейные свойства"
+msgstr "Свойства семьи"
 
 #: 
 msgid "Property Types"
-msgstr "Типы собственности"
+msgstr "Типы свойств"
 
 #. Context: queryparameteroptions_qpo
 #: 
@@ -6496,7 +6492,7 @@ msgstr "Испанский — Мексика"
 
 #: 
 msgid "Add Property Type"
-msgstr "Добавить Тип Свойства"
+msgstr "Добавить тип свойства"
 
 #: 
 msgid "By deleting this field, you will irrevocably lose all group member data assigned for this field!"
@@ -6520,7 +6516,7 @@ msgstr "Текущий Финансовый Год"
 
 #: 
 msgid "Edit Property Type"
-msgstr "Редактировать Тип Свойства"
+msgstr "Редактировать тип свойства"
 
 #: 
 msgid "Enter comma-separated count categories (e.g., Members, Visitors, Children)."
@@ -6536,7 +6532,7 @@ msgstr "Существующие Фонды Пожертвований"
 
 #: 
 msgid "Existing Group Properties"
-msgstr "Существующие Свойства Группы"
+msgstr "Существующие свойства группы"
 
 #: 
 msgid "Failed to update role. Please try again."
@@ -6548,7 +6544,7 @@ msgstr "Семейные Обязательства"
 
 #: 
 msgid "Filter by Class"
-msgstr "Фильтр по Классу"
+msgstr "Фильтр: к кому относится"
 
 #: 
 msgid "In Use"
@@ -6592,7 +6588,7 @@ msgstr "Удалить этот подсчёт посещаемости?"
 
 #: 
 msgid "Select the type of record this property applies to"
-msgstr "Выберите тип записи, к которой применяется это свойство"
+msgstr "Выберите, к кому относится свойство: человек, семья или группа"
 
 #: 
 msgid "Track and manage pledge commitments by family and fund"
@@ -8197,7 +8193,7 @@ msgstr "Создавать и управлять церковными мероп
 
 #: 
 msgid "Create or edit property type categories"
-msgstr "Создать или изменить категории типов свойств"
+msgstr "Создать или изменить категорию типа свойства"
 
 #: 
 msgid "Current person"
@@ -8217,7 +8213,7 @@ msgstr "Определить настраиваемые поля для сбор
 
 #: 
 msgid "Define custom properties for tracking data"
-msgstr "Определить настраиваемые свойства для отслеживания данных"
+msgstr "Настраиваемое свойство для отметок в карточке"
 
 #: 
 msgid "Define custom properties that can be assigned to"
@@ -8629,7 +8625,7 @@ msgstr "Управление людьми в корзине"
 
 #: 
 msgid "Manage person, family, and group property types"
-msgstr "Управление типами свойств людей, семей и групп"
+msgstr "Типы свойств для людей, семей и групп"
 
 #: 
 msgid "Manage properties from the"
@@ -9634,7 +9630,7 @@ msgstr "Люди с днями рождения в определенном ме
 #. Context: query_qry
 #: 
 msgid "Person by Property"
-msgstr "Персона по собственности"
+msgstr "Люди по свойству"
 
 #: 
 msgid "Person property used to exclude members from SMS/text lists"
@@ -11945,7 +11941,7 @@ msgstr "Пользовательские поля прихожанина"
 
 #: 
 msgid "Person Property"
-msgstr "Свойство прихожанина"
+msgstr "Свойство человека"
 
 #: 
 msgid "The calendar link is incomplete. Please check the URL with the person who sent it to you."
@@ -15552,7 +15548,7 @@ msgstr "Dobavit rol"
 
 #: 
 msgid "Add custom properties specific to this group"
-msgstr "Dobavit polzovatelskie svoystva dlya etoy gruppy"
+msgstr "Добавить настраиваемые свойства для этой группы"
 
 #: 
 msgid "Address changed since coordinates were last set."
@@ -15612,7 +15608,7 @@ msgstr "Ne udalos nayti koordinaty dlya etogo adresa. Poprobuite vvesti ikh vruc
 
 #: 
 msgid "Custom properties for this group"
-msgstr "Polzovatelskie svoystva dlya etoy gruppy"
+msgstr "Настраиваемые свойства для этой группы"
 
 #: 
 msgid "Delete role"
@@ -15796,7 +15792,7 @@ msgstr "Просмотр обязательства"
 
 #: 
 msgid "When checked, this property will be displayed alongside the group in the person's group list on their profile page."
-msgstr "Yesli otmecheno, eto svoystvo budet otobrazhatstya ryadom s gruppoy v spiske grupp cheloveka na ego stranitse profilya."
+msgstr "Если отмечено, свойство будет показано рядом с группой в списке групп человека в его карточке."
 
 #: 
 msgid "[Family Name]"
@@ -23808,7 +23804,7 @@ msgstr "Этот адрес уже использует другой челов�
 
 #: 
 msgid "Applies to"
-msgstr "Применяется к"
+msgstr "Относится к"
 
 #: 
 msgid "Approve or decline substitute requests for a volunteer team."
@@ -26778,7 +26774,7 @@ msgstr[3] "%1$d подарков на общую сумму %2$s"
 
 #: 
 msgid "%d families currently have properties of this type."
-msgstr "%d семей в настоящее время имеют свойства этого типа."
+msgstr "Семей со свойствами этого типа: %d."
 
 #: 
 msgid "%d family cannot get a receipt yet and is left out. Fix the problem listed under it, then choose Check Again."
@@ -26790,11 +26786,11 @@ msgstr[3] "%d семей ещё не могут получить квитанц�
 
 #: 
 msgid "%d groups currently have properties of this type."
-msgstr "%d групп в настоящее время имеют свойства этого типа."
+msgstr "Групп со свойствами этого типа: %d."
 
 #: 
 msgid "%d people currently have properties of this type."
-msgstr "%d человек в настоящее время имеют свойства этого типа."
+msgstr "Людей со свойствами этого типа: %d."
 
 #: 
 msgid "%d releases available since your installed version."
@@ -27020,7 +27016,7 @@ msgstr "Дата получения"
 
 #: 
 msgid "Deleting it will also remove %d properties and all their assignments so nothing is left hanging."
-msgstr "Удаление также удалит %d свойств и все их назначения, чтобы ничего не осталось висеть."
+msgstr "Также будут удалены все свойства этого типа (%d) и их назначения в карточках."
 
 #: 
 msgid "Do all selected-year gifts belong to the donor(s) named together above?"
@@ -28527,4 +28523,84 @@ msgstr "руководство по устранению неполадок пр
 #: 
 msgid "Qualifications are granted on the ministry page, in the Volunteers tab."
 msgstr "Квалификацию присваивают на странице служения, во вкладке «Волонтеры»."
+
+#: 
+msgid "A property is a ready-made label attached in the card itself. Permanent fields of the card, such as a baptism date, are set up as custom fields."
+msgstr "Свойство — это готовая метка, которую включают и снимают прямо в карточке. Постоянные графы карточки (например, дата крещения) заводят как настраиваемые поля."
+
+#: 
+msgid "A property type groups related properties, for example \"General\" or \"Health\"."
+msgstr "Тип свойства объединяет связанные свойства, например «Основные» или «Состояние здоровья»."
+
+#: 
+msgid "A property type is a category that groups properties. For example, the type \"General\" holds the properties \"Active volunteer\" and \"Home group leader\"."
+msgstr "Тип свойства — это категория, которая объединяет свойства. Например, тип «Основные» содержит свойства «Активный волонтёр» и «Лидер домашней группы»."
+
+#: 
+msgid "Example: the type \"General\" holds \"Active volunteer\" and \"Home group leader\"; the type \"Health\" holds \"Disability\" with the prompt \"Disability group\"."
+msgstr "Например: тип «Основные» объединяет свойства «Активный волонтёр» и «Лидер домашней группы»; тип «Состояние здоровья» — свойство «Инвалидность» с подсказкой «Группа инвалидности»."
+
+#: 
+msgid "Family Property Editor"
+msgstr "Редактор свойства: Семья"
+
+#: 
+msgid "Group Property Editor"
+msgstr "Редактор свойства: Группа"
+
+#: 
+msgid "Manage Property Types"
+msgstr "Управление типами свойств"
+
+#: 
+msgid "No property types exist for this record type yet."
+msgstr "Для этого раздела ещё нет типов свойств."
+
+#: 
+msgid "Person Property Editor"
+msgstr "Редактор свойства: Персона"
+
+#: 
+msgid "Properties are labels such as \"Active volunteer\" or \"Home group leader\". They are set up under Property Types."
+msgstr "Свойства — это метки, например «Активный волонтёр» или «Лидер домашней группы». Создаются в разделе «Типы свойств»."
+
+#: 
+msgid "Properties are labels you can assign to a person, family, or group. They appear in the Properties section of the card."
+msgstr "Свойства — это метки, которые можно назначить человеку, семье или группе. Они показываются в разделе «Свойства» карточки."
+
+#: 
+msgid "Properties that can be assigned to a family"
+msgstr "Свойства, которые можно назначить семье"
+
+#: 
+msgid "Properties that can be assigned to a group"
+msgstr "Свойства, которые можно назначить группе"
+
+#: 
+msgid "Properties that can be assigned to a person"
+msgstr "Свойства, которые можно назначить человеку"
+
+#: 
+msgid "The label shown in the card, for example \"Active volunteer\"."
+msgstr "Название метки в карточке, например «Активный волонтёр»."
+
+#: 
+msgid "The name of the category, for example \"General\" or \"Health\"."
+msgstr "Название категории, например «Основные» или «Состояние здоровья»."
+
+#: 
+msgid "What properties are for"
+msgstr "Зачем нужны свойства"
+
+#: 
+msgid "Families, people and groups on one map"
+msgstr "Семьи, люди и группы на одной карте"
+
+#: 
+msgid "Layers"
+msgstr "Слои"
+
+#: 
+msgid "Shown on the map. Coordinates are found automatically when you save."
+msgstr "Показывается на карте. Координаты определяются автоматически при сохранении."
 

@@ -11,7 +11,7 @@ $breadcrumbParent = match ($sType) {
 };
 $aBreadcrumbs = PageHeader::breadcrumbs(array_filter([
     $breadcrumbParent,
-    [$sTypeName . ' ' . gettext('Properties')],
+    [$propertiesTitle],
 ]));
 if ($sType === 'p' || $sType === 'f') {
     $sPageHeaderButtons = PageHeader::peopleSettingsButton();
@@ -20,6 +20,12 @@ require_once __DIR__ . '/../../Include/Header.php';
 ?>
 
 <div class="container-fluid">
+    <div class="alert alert-info" role="alert">
+        <div class="fw-bold mb-1"><i class="fa-solid fa-circle-info me-1"></i><?= gettext('What properties are for') ?></div>
+        <p class="mb-1"><?= gettext('Properties are labels you can assign to a person, family, or group. They appear in the Properties section of the card.') ?></p>
+        <p class="mb-1"><?= gettext('Example: the type "General" holds "Active volunteer" and "Home group leader"; the type "Health" holds "Disability" with the prompt "Disability group".') ?></p>
+        <p class="mb-0"><?= gettext('A property is a ready-made label attached in the card itself. Permanent fields of the card, such as a baptism date, are set up as custom fields.') ?></p>
+    </div>
     <div class="card">
         <div class="card-header">
             <div class="card-title">
@@ -37,7 +43,7 @@ require_once __DIR__ . '/../../Include/Header.php';
             </div>
             <div class="card-options">
                 <a href="<?= $sRootPath ?>/people/properties/types/<?= $sType ?>" class="btn btn-sm btn-outline-secondary me-2">
-                    <i class="fa-solid fa-tags me-1"></i><?= gettext('Manage') ?> <?= InputUtils::escapeHTML($sTypeName) ?> <?= gettext('Property Types') ?>
+                    <i class="fa-solid fa-tags me-1"></i><?= gettext('Property Types') ?>
                 </a>
                 <a href="<?= $sRootPath ?>/admin/properties/<?= $sRecordType ?>/new" class="btn btn-sm btn-primary">
                     <i class="fa-solid fa-plus me-1"></i><?= gettext('Add New') ?>

@@ -14,10 +14,13 @@ require_once __DIR__ . '/../../Include/Header.php';
 ?>
 
 <div class="container-fluid">
+    <div class="alert alert-info" role="alert">
+        <i class="fa-solid fa-circle-info me-1"></i><?= gettext('A property type is a category that groups properties. For example, the type "General" holds the properties "Active volunteer" and "Home group leader".') ?>
+    </div>
     <div class="card">
         <div class="card-header">
             <div class="card-title">
-                <div class="btn-group btn-group-sm" role="group" aria-label="<?= gettext('Filter by Class') ?>">
+                <div class="btn-group btn-group-sm" role="group" aria-label="<?= gettext('Filter by Class') ?>" title="<?= gettext('Applies to') ?>">
                     <a href="<?= $sRootPath ?>/people/properties/types" class="btn btn-outline-secondary <?= $filterClass === '' ? 'active' : '' ?>">
                         <i class="fa-solid fa-list me-1"></i><?= gettext('All') ?>
                     </a>
@@ -42,7 +45,7 @@ require_once __DIR__ . '/../../Include/Header.php';
             <thead>
                 <tr>
                     <th><?= gettext('Name') ?></th>
-                    <th><?= gettext('Class') ?></th>
+                    <th><?= gettext('Applies to') ?></th>
                     <th class="text-center" title="<?= gettext('Properties / Assignments') ?>"><?= gettext('In Use') ?></th>
                     <th class="text-center w-1"><?= gettext('Actions') ?></th>
                 </tr>

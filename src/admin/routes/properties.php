@@ -68,12 +68,16 @@ function adminPropertyEditor(Request $request, Response $response, array $args):
         }
     }
 
-    $recordTypeName = match ($class) {
-        PropertyService::CLASS_PERSON => gettext('Person'),
-        PropertyService::CLASS_FAMILY => gettext('Family'),
-        PropertyService::CLASS_GROUP => gettext('Group'),
+    $propertiesTitle = match ($class) {
+        PropertyService::CLASS_PERSON => gettext('Person Properties'),
+        PropertyService::CLASS_FAMILY => gettext('Family Properties'),
+        PropertyService::CLASS_GROUP => gettext('Group Properties'),
     };
-    $pageTitle = $recordTypeName . ' ' . gettext('Property Editor');
+    $pageTitle = match ($class) {
+        PropertyService::CLASS_PERSON => gettext('Person Property Editor'),
+        PropertyService::CLASS_FAMILY => gettext('Family Property Editor'),
+        PropertyService::CLASS_GROUP => gettext('Group Property Editor'),
+    };
     $formAction = SystemURLs::getRootPath() . '/admin/properties/' . ($isNew ? $recordType . '/new' : $propertyId . '/edit');
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -86,13 +90,13 @@ function adminPropertyEditor(Request $request, Response $response, array $args):
             $class === PropertyService::CLASS_GROUP
                 ? [gettext('Groups'), '/groups/dashboard']
                 : [gettext('People'), '/people/dashboard'],
-            [$recordTypeName . ' ' . gettext('Properties'), $listPath],
+            [$propertiesTitle, $listPath],
             [$isNew ? gettext('Add Property') : gettext('Edit Property')],
         ]),
         'isNew' => $isNew,
         'formAction' => $formAction,
         'listUrl' => SystemURLs::getRootPath() . $listPath,
-        'recordTypeName' => $recordTypeName,
+        'typesUrl' => SystemURLs::getRootPath() . '/people/properties/types/' . $class,
         'propertyTypes' => PropertyService::getTypes($class),
         'nameMaxLength' => PropertyService::NAME_MAX_LENGTH,
         'promptMaxLength' => PropertyService::PROMPT_MAX_LENGTH,

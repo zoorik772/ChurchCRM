@@ -36,6 +36,17 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <?php if (isset($errors['type'])): ?>
                         <div class="invalid-feedback d-block"><?= InputUtils::escapeHTML($errors['type']) ?></div>
                         <?php endif; ?>
+                        <?php if (empty($propertyTypes)): ?>
+                        <div class="alert alert-warning mt-2 mb-0 py-2">
+                            <i class="fa-solid fa-triangle-exclamation me-1"></i><?= gettext('No property types exist for this record type yet.') ?>
+                            <a href="<?= $sRootPath ?>/admin/property-types/new" class="alert-link"><?= gettext('Add Property Type') ?></a>
+                        </div>
+                        <?php else: ?>
+                        <small class="form-text text-body-secondary">
+                            <?= gettext('A property type groups related properties, for example "General" or "Health".') ?>
+                            <a href="<?= InputUtils::escapeAttribute($typesUrl) ?>"><?= gettext('Manage Property Types') ?></a>
+                        </small>
+                        <?php endif; ?>
                     </div>
 
                     <div class="mb-3">
@@ -50,10 +61,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <?php if (isset($errors['name'])): ?>
                         <div class="invalid-feedback d-block"><?= InputUtils::escapeHTML($errors['name']) ?></div>
                         <?php endif; ?>
+                        <small class="form-text text-body-secondary"><?= gettext('The label shown in the card, for example "Active volunteer".') ?></small>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label" for="description"><?= gettext('A') ?> <?= InputUtils::escapeHTML($recordTypeName) ?> <?= gettext('with this property...') ?></label>
+                        <label class="form-label" for="description"><?= gettext('Description') ?></label>
                         <textarea class="form-control" id="description" name="description" rows="3"><?= InputUtils::escapeHTML($description) ?></textarea>
                     </div>
 
