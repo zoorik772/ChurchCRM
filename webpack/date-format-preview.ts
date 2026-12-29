@@ -204,6 +204,7 @@ export const PHONE_PRESETS: ReadonlyArray<{ label: string; format: string }> = [
   { label: "France", format: "99 99 99 99 99" },
   { label: "Germany", format: "9999 9999999" },
   { label: "Australia", format: "9999 999 999" },
+  { label: "Russia", format: "+9 (999) 999 99 99" },
 ];
 
 /** Phone presets that include an extension component */
@@ -211,6 +212,7 @@ export const PHONE_EXT_PRESETS: ReadonlyArray<{ label: string; format: string }>
   { label: "US / Canada", format: "(999) 999-9999 x99999" },
   { label: "UK", format: "99999 999999 x9999" },
   { label: "Intl (E.164)", format: "+99 999 999 9999 x9999" },
+  { label: "Russia", format: "+9 (999) 999 99 99 x9999" },
 ];
 
 /**
